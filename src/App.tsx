@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Realm } from "./realm/Realm";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -17,7 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { profile as me, work, awards, lookup, type Project } from "./content";
-import { Exhibit, Model } from "./Exhibit";
+import { Model } from "./Exhibit";
 import { Demo } from "./Demo";
 
 function Socials() {
@@ -38,9 +39,8 @@ function Socials() {
 }
 function Header({ path, project }: { path: string; project?: Project }) {
   const [menu, toggle] = useState(false),
-    compact = path === "/recruiter";
-  const base = compact ? "/recruiter" : "/";
-  const modeLink = compact
+    recruiter = path === "/recruiter";
+  const modeLink = recruiter
     ? "/"
     : "/recruiter" + (project ? "#" + project.id : "");
   const btn = useRef<HTMLButtonElement>(null);
@@ -66,36 +66,17 @@ function Header({ path, project }: { path: string; project?: Project }) {
           className={menu ? "show" : ""}
           onClick={() => toggle(false)}
         >
-          <a href={base + "#work"}>Work</a>
-          <a href={base + "#experience"}>Experience</a>
-          <a href={base + "#about"}>About</a>
+          <a href="/recruiter#work">Work</a>
+          <a href="/recruiter#experience">Experience</a>
+          <a href="/recruiter#about">About</a>
           <a className="small-contact" href="#contact">
             Contact
           </a>
         </nav>
         <div className="nav-right">
-          <a
-            className="mode"
-            href={modeLink}
-            onClick={(e) => {
-              const hash = location.hash;
-              if (compact && work.some((p) => hash === "#" + p.id))
-                e.currentTarget.href = "/" + hash;
-              else if (!compact && !project) {
-                const active = work.find(
-                  (p) =>
-                    p.path ===
-                    document.querySelector(".current")?.getAttribute("href"),
-                );
-                if (active && location.pathname === "/" && active !== work[0])
-                  e.currentTarget.href = "/recruiter#" + active.id;
-                else if (work.some((p) => hash === "#" + p.id))
-                  e.currentTarget.href = "/recruiter" + hash;
-              }
-            }}
-          >
-            {compact ? <Box /> : <PanelTop />}
-            {compact ? "3D view" : "Recruiter view"}
+          <a className="mode" href={modeLink}>
+            {recruiter ? <Box /> : <PanelTop />}
+            {recruiter ? "The Realm" : "Recruiter view"}
           </a>
           <a className="contact-btn" href="#contact">
             Get in touch <ArrowUpRight />
@@ -113,42 +94,6 @@ function Header({ path, project }: { path: string; project?: Project }) {
         </div>
       </div>
     </header>
-  );
-}
-function Actions() {
-  return (
-    <div className="actions">
-      <a className="button primary" href="#work">
-        Explore work <ArrowDown />
-      </a>
-      <a className="button" href="/resume">
-        <FileText />
-        Résumé
-      </a>
-    </div>
-  );
-}
-function Hero() {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const n = work.findIndex((p) => location.hash === "#" + p.id);
-    if (n >= 0) setIndex(n);
-  }, []);
-  return (
-    <section className="wrap hero" aria-label="Introduction">
-      <div className="hero-copy">
-        <div className="kicker">Software engineer</div>
-        <h1>
-          Shubham
-          <br />
-          Garg<span>.</span>
-        </h1>
-        <p>{me.intro}</p>
-        <Actions />
-        <Socials />
-      </div>
-      <Exhibit index={index} setIndex={setIndex} />
-    </section>
   );
 }
 function Skills() {
@@ -189,123 +134,62 @@ function Skills() {
     </div>
   );
 }
-function Journey() {
-  const events = [
-    [
-      "2023",
-      "NSUT",
-      "Started my B.Tech at Netaji Subhas University of Technology. Graduation is expected in 2027.",
-      "#education",
-    ],
-    [
-      "Jul 2025",
-      "LegalSetu",
-      "Worked on a multilingual interface for understanding and filling legal documents.",
-      work[1].path,
-    ],
-    [
-      "Aug 2025",
-      "GydeXP",
-      "Joined GydeXP as an SDE intern. Built tools for hotel operations through March 2026.",
-      work[2].path,
-    ],
-    [
-      "Jan 2026",
-      "DevSnap",
-      "Our team won the developer category at the Adobe Express hackathon.",
-      work[0].path,
-    ],
-    [
-      "Nov 2026",
-      "AdvoTalk",
-      "The later LegalSetu edition includes real-time consultation rooms and two-way calls.",
-      work[1].path,
-    ],
-  ];
-  const [step, set] = useState(3);
+function Recruiter() {
   return (
-    <section className="journey interactive">
-      <h3>Along the way</h3>
-      <div className="rail">
-        {events.map(([date, name], i) => (
-          <button key={name} onClick={() => set(i)} aria-pressed={i === step}>
-            <small>{date}</small>
-            <strong>{name}</strong>
-          </button>
-        ))}
-      </div>
-      <a href={events[step][3]} className="milestone" aria-live="polite">
-        {events[step][2]}
-        <ArrowUpRight />
-      </a>
-    </section>
-  );
-}
-function Overview({ compact }: { compact: boolean }) {
-  return (
-    <div className={"wrap overview " + (compact ? "compact" : "")}>
-      {compact && (
-        <div className="quick">
-          <div className="kicker">Recruiter view</div>
-          <h1>{me.name}</h1>
-          <p>Software engineer · {me.intro}</p>
-          <div className="inline">
-            <a
-              className="button primary"
-              href="/Shubham-Garg-Resume.pdf"
-              download
-            >
-              <Download />
-              Download résumé
-            </a>
-            <Socials />
-          </div>
-          <div className="jump">
-            {[
-              "Work",
-              "Experience",
-              "Education",
-              "Skills",
-              "Awards",
-              "Contact",
-            ].map((n) => (
-              <a key={n} href={"#" + n.toLowerCase()}>
-                {n}
-              </a>
-            ))}
-          </div>
+    <div className="wrap overview compact">
+      <div className="quick">
+        <div className="kicker">Recruiter view</div>
+        <h1>{me.name}</h1>
+        <p>Software engineer · {me.intro}</p>
+        <div className="inline">
+          <a
+            className="button primary"
+            href="/Shubham-Garg-Resume.pdf"
+            download
+          >
+            <Download />
+            Download résumé
+          </a>
+          <Socials />
         </div>
-      )}
+        <div className="jump">
+          {[
+            "Work",
+            "Experience",
+            "Education",
+            "Skills",
+            "Awards",
+            "Contact",
+          ].map((n) => (
+            <a key={n} href={"#" + n.toLowerCase()}>
+              {n}
+            </a>
+          ))}
+        </div>
+      </div>
       <section id="work" className="block">
         <div className="section-title">
           <div className="kicker">01 / Projects</div>
           <h2>Selected work</h2>
         </div>
-        {work.slice(0, 2).map((p, i) => (
-          <a key={p.id} className="work-row" id={p.id} href={p.path}>
-            {!compact && (
-              <img
-                loading="lazy"
-                alt=""
-                width="180"
-                height="173"
-                src={"/scene-" + i + ".webp"}
-              />
-            )}
-            <div>
-              <div className="micro">
-                {p.kind} / {p.year}
+        {work
+          .filter((p) => p.path.startsWith("/work/"))
+          .map((p) => (
+            <a key={p.id} className="work-row" id={p.id} href={p.path}>
+              <div>
+                <div className="micro">
+                  {p.kind} / {p.year}
+                </div>
+                <h3>{p.name}</h3>
+                <p>{p.summary}</p>
+                <p>{p.contribution}</p>
+                <div className="tags">{p.skills.slice(0, 4).join("  /  ")}</div>
               </div>
-              <h3>{p.name}</h3>
-              <p>{p.summary}</p>
-              {compact && <p>{p.contribution}</p>}
-              <div className="tags">{p.skills.slice(0, 4).join("  /  ")}</div>
-            </div>
-            <span className="circle">
-              <ArrowUpRight />
-            </span>
-          </a>
-        ))}
+              <span className="circle">
+                <ArrowUpRight />
+              </span>
+            </a>
+          ))}
       </section>
       <section className="block split" id="experience">
         <div>
@@ -355,8 +239,8 @@ function Overview({ compact }: { compact: boolean }) {
           <h2>Milestones</h2>
         </div>
         <div>
-          {awards.map((a, i) => (
-            <details open={compact || i === 0} key={a.name}>
+          {awards.map((a) => (
+            <details open key={a.name}>
               <summary>
                 <span className="micro">{a.year}</span>
                 <strong>{a.name}</strong>
@@ -376,7 +260,6 @@ function Overview({ compact }: { compact: boolean }) {
           ))}
         </div>
       </section>
-      {!compact && <Journey />}
       <Questions />
     </div>
   );
@@ -451,8 +334,9 @@ function Case({ p }: { p: Project }) {
   }, [p]);
   return (
     <article className="wrap case">
-      <a className="back" href={"/#" + p.id}>
-        Work <ChevronRight size={15} /> {p.name}
+      <a className="back" href={"/recruiter#" + p.id}>
+        {p.id === "gydexp" ? "Experience" : "Work"} <ChevronRight size={15} />{" "}
+        {p.name}
       </a>
       <section className="case-head">
         <div>
@@ -596,15 +480,11 @@ function Resume() {
   );
 }
 export function App({ path }: { path: string }) {
+  if (path === "/") return <Realm />;
   const p = work.find((a) => a.path === path);
   const page =
-    path === "/" ? (
-      <>
-        <Hero />
-        <Overview compact={false} />
-      </>
-    ) : path === "/recruiter" ? (
-      <Overview compact />
+    path === "/recruiter" ? (
+      <Recruiter />
     ) : p ? (
       <Case p={p} />
     ) : path === "/resume" ? (
@@ -612,7 +492,7 @@ export function App({ path }: { path: string }) {
     ) : (
       <div className="wrap quick">
         <h1>Page not found</h1>
-        <a href="/">Back to home</a>
+        <a href="/recruiter">Back to recruiter view</a>
       </div>
     );
   return (

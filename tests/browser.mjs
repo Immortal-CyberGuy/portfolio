@@ -14,16 +14,25 @@ await mkdir(dir, { recursive: true });
 try {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  page.setDefaultTimeout(25000);
+  page.setDefaultTimeout(45000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.url() + " " + r.status());
   });
   async function go(path) {
     await page.goto(root + path);
-    if (path)
-      assert.notEqual(await page.title(), "Shubham Garg — Software Engineer");
+    assert.equal(new URL(page.url()).pathname, "/" + path);
     await page.evaluate(() => document.fonts.ready);
+  }
+  async function opening() {
+    const stage = page.locator(".realm.start");
+    await stage.locator("canvas[data-ready]").waitFor();
+    await stage.locator("button.enter").waitFor();
+    await stage.locator(".prologue").evaluate(async (el) => {
+      await Promise.all(
+        el.getAnimations().map((animation) => animation.finished),
+      );
+    });
   }
   async function audit(name) {
     const { violations } = await new AxeBuilder({ page })
@@ -46,14 +55,21 @@ try {
     await page.setViewportSize({ width, height });
     for (const route of ["", "recruiter"]) {
       await go(route);
-      if (!route) await page.waitForSelector("canvas[data-ready]");
+      if (!route) await opening();
+      else {
+        await page.locator('a.mode[href="/"]').waitFor();
+        assert.equal(await page.locator("canvas").count(), 0);
+      }
       const measurement = await page.evaluate(() => ({
         width: innerWidth,
         overflow: document.documentElement.scrollWidth - innerWidth,
         resources: performance
           .getEntriesByType("resource")
-          .filter((r) => r.name.includes("scene-") && r.name.endsWith(".js"))
-          .length,
+          .filter((r) =>
+            /\/(world|scene|three|chambers)-[^/]+\.js$/.test(
+              new URL(r.name).pathname,
+            ),
+          ).length,
       }));
       results.push({ route, ...measurement });
       assert.equal(measurement.overflow, 0);
@@ -67,32 +83,47 @@ try {
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await go("");
-  const firstCanvas = await page.waitForSelector("canvas[data-ready]");
-  await page.getByLabel("Previous project").click();
-  assert.equal(await page.locator(".current strong").innerText(), "GydeXP");
-  await page.getByLabel("Next project").click();
-  assert.equal(await page.locator(".current strong").innerText(), "DevSnap");
-  await page.getByRole("button", { name: "Nov 2026 AdvoTalk" }).click();
-  assert.match(await page.locator(".milestone").innerText(), /consultation/);
-  await page.getByLabel("Next project").click();
-  await page.waitForSelector("canvas[data-ready]");
-  assert.ok(await firstCanvas.evaluate((el) => el.isConnected));
-  await page.screenshot({ path: dir + "/legalsetu.png" });
-  await page.locator(".current").click();
+  await opening();
+  await page.locator(".realm.start button.enter").click();
+  const inside = page.locator(".realm.inside");
+  await inside.waitFor();
+  await page.locator('[data-room="forge"]').waitFor();
+  await inside.locator("button.next-item").click();
+  await inside.locator("button.inspect").click();
+  const caseLink = inside.locator('.inscription a[href="/work/legalsetu"]');
+  await caseLink.waitFor();
+  await page.screenshot({ path: dir + "/forge-legalsetu.png" });
+  await audit("forge");
+  await caseLink.click();
+  await page.waitForURL("**/work/legalsetu");
   await page.locator("#demo").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Term", exact: true }).click();
   await page.getByText("हिन्दी").click();
   assert.match(await page.locator(".entry").innerText(), /अवधि/);
   await audit("legalsetu");
   await page.locator(".mode").click();
-  assert.equal(new URL(page.url()).hash, "#legalsetu");
+  await page.waitForURL("**/recruiter#legalsetu");
+  const skill = page
+    .locator("#skills")
+    .getByRole("button", { name: "React", exact: true });
+  await skill.click();
+  assert.equal(await skill.getAttribute("aria-pressed"), "true");
+  await page.locator('.skill-links a[href="/work/devsnap"]').waitFor();
+  await page.locator('.skill-links a[href="/work/legalsetu"]').waitFor();
+  assert.equal(
+    await page.locator('.skill-links a[href="/experience/gydexp"]').count(),
+    0,
+  );
   await page.getByLabel("Search portfolio facts").fill("internship");
-  await page.locator("[role=status] a").click();
+  await page.locator('[role=status] a[href="/experience/gydexp"]').click();
+  await page.waitForURL("**/experience/gydexp");
   await page.getByText("Missing date").click();
   assert.match(await page.locator(".paper").innerText(), /Human review/);
   await audit("gydexp");
   await go("work/devsnap");
+  await page.getByText("Enable 3D").click();
   await page.waitForSelector("canvas[data-ready]");
   await page.screenshot({ path: dir + "/case.png", fullPage: true });
   await page.locator(".poster button").nth(1).click();
@@ -100,30 +131,34 @@ try {
   await page.getByRole("button", { name: "Select Mark" }).click();
   assert.match(await page.locator("pre").innerText(), /--signal/);
   await audit("devsnap");
-  await go("resume");
-  await audit("resume");
-  await go("");
-  await page.waitForSelector("canvas[data-ready]");
+  // The case model has its own context recovery path.
+  await page.locator(".model canvas").scrollIntoViewIfNeeded();
   await page
-    .locator("canvas")
+    .locator(".model canvas")
     .evaluate((el) =>
       el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })),
     );
   await page.getByText("Retry 3D").click();
-  await page.waitForSelector("canvas[data-ready]");
-  const rect = await page.locator("canvas").boundingBox();
+  const recovered = page.locator(".model canvas[data-ready]");
+  await recovered.waitFor();
+  await recovered.scrollIntoViewIfNeeded();
+  const rect = await recovered.boundingBox();
   await page.mouse.click(
     rect.x + rect.width * 0.5,
     rect.y + rect.height * 0.26,
   );
   await page.waitForURL("**/work/devsnap#step-1");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await go("");
-  await page.getByText("Enable 3D").waitFor();
+  await go("resume");
+  await audit("resume");
   await page.setViewportSize({ width: 360, height: 800 });
+  await go("recruiter");
   await page.getByLabel("Open menu").click();
   await page.keyboard.press("Escape");
   await page.getByLabel("Open menu").waitFor();
+  await page.locator('a.mode[href="/"]').click();
+  await opening();
+  await page.locator('.realm.start .recruit[href="/recruiter"]').click();
+  await page.waitForURL("**/recruiter");
   const noscript = await browser.newPage({
     javaScriptEnabled: false,
     viewport: { width: 390, height: 844 },
@@ -138,6 +173,7 @@ try {
   ]) {
     await noscript.goto(root + path);
     await noscript.locator("h1").waitFor();
+    if (!path) await noscript.locator('.recruit[href="/recruiter"]').waitFor();
     assert.equal(
       await noscript.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -145,6 +181,7 @@ try {
       true,
     );
   }
+  await noscript.close();
   await ctx.close();
   console.log(
     "Checked both modes in six viewports, case interactions and fallbacks",

@@ -1,0 +1,192 @@
+import { awards, work } from "../content";
+export type Entry = {
+  name: string;
+  heading: string;
+  description: string;
+  more?: string;
+  source?: string;
+  route?: string;
+  facts?: string[];
+};
+export type Chapter = {
+  id: string;
+  title: string;
+  aspect: string;
+  action: string;
+  items: Entry[];
+};
+const hunar =
+  "https://github.com/Immortal-CyberGuy/HunarSetu/tree/94011db77e5960cd90190b7917fb0901eefc4fae";
+export const atlas: Chapter[] = [
+  {
+    id: "forge",
+    title: "The Forge of Creation",
+    aspect: "Projects",
+    action: "Inspect artifact",
+    items: [
+      ...work
+        .slice(0, 2)
+        .map((p) => ({
+          name: p.name,
+          heading: p.title,
+          description: p.summary,
+          more: p.contribution,
+          source: p.links[0][1],
+          route: p.path,
+          facts: p.steps.map((step, i) => step + " — " + p.detail[i]),
+        })),
+      {
+        name: "HunarSetu",
+        heading: "Teaching by voice and practice",
+        description:
+          "A workshop training tool. An owner records a task or imports a tutorial, then reviews the steps that a worker can follow by voice.",
+        more: "Hearing an instruction and finishing a task are different events. The app tracks them separately so a worker can resume after an interruption.",
+        source: hunar,
+        facts: [
+          "Capture — Owners break down workshop tasks into steps for review.",
+          "Listen — The FastAPI server supports speech commands through WebSockets, with Hindi and Indian English models.",
+          "Practice — Attempts are saved in IndexedDB. Played steps stay distinct from confirmed progress.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "conquests",
+    title: "The Chamber of Conquests",
+    aspect: "Recognition",
+    action: "Read inscription",
+    items: awards.map((a, i) => ({
+      name: ["Adobe Express", "Hack-A-Tone", "Industrial Ideathon"][i],
+      heading: a.place,
+      description: a.year + " · " + a.name,
+      more: a.desc,
+      source: a.url,
+      route: i === 0 ? work[0].path : undefined,
+    })),
+  },
+  {
+    id: "nexus",
+    title: "The Nexus",
+    aspect: "Engineering at GydeXP",
+    action: "Trace the system",
+    items: [
+      [
+        "Guest request",
+        "Thread management",
+        "The email agent processes reservation and guest-service conversations. A reply may omit the original booking details.",
+      ],
+      [
+        "Memory",
+        "Redis conversation memory",
+        "Thread context keeps the guest’s previous messages available across replies. It serves a different purpose from retrieving hotel knowledge.",
+      ],
+      [
+        "Retrieval",
+        "Finding relevant knowledge",
+        "Retrieval-augmented generation brings relevant property information into the response. PMS and CRM connections supply operational details.",
+      ],
+      [
+        "Decision",
+        "Draft or escalate",
+        "The agent generates responses and coordinates follow-ups. Uncertain cases go to staff for human review.",
+      ],
+      [
+        "Operations",
+        "Multi-tenant services",
+        "I designed reservation and payment services with TypeScript, Express, Sequelize and PostgreSQL. Property and role determine which operations are available.",
+      ],
+      [
+        "Live updates",
+        "Real-time communication",
+        "Socket.IO supports real-time updates on the property platform. Integrations included Twilio WhatsApp, Nodemailer and Azure Blob Storage.",
+      ],
+    ].map(([name, heading, description]) => ({
+      name,
+      heading,
+      description,
+      more: "SDE internship · August 2025 to March 2026. This is a conceptual map of two related systems.",
+      route: work[2].path,
+    })),
+  },
+  {
+    id: "codex",
+    title: "The Celestial Codex",
+    aspect: "Skills in practice",
+    action: "Read constellation",
+    items: [
+      [
+        "React",
+        "DevSnap · LegalSetu",
+        "Design handoff and multilingual interfaces. The DevSnap panel presents the specifications extracted from an Adobe Express document.",
+        0,
+      ],
+      [
+        "TypeScript",
+        "GydeXP · DevSnap · LegalSetu",
+        "From the hotel reservation backend to the client interfaces of both projects, TypeScript connects the work.",
+        2,
+      ],
+      [
+        "PostgreSQL",
+        "GydeXP",
+        "Multi-tenant hospitality workflows use PostgreSQL through Sequelize for role-aware guest and hotel operations.",
+        2,
+      ],
+      [
+        "Redis",
+        "GydeXP",
+        "The email agent uses Redis to recall conversation context across replies to a hotel guest.",
+        2,
+      ],
+      [
+        "Socket.IO",
+        "LegalSetu · GydeXP",
+        "Consultation rooms and typing events appear in the later LegalSetu edition. The property platform uses real-time updates.",
+        1,
+      ],
+      [
+        "PDF tools",
+        "LegalSetu",
+        "Model-assisted clause extraction and pdf-lib field placement solve two parts of the same document workflow.",
+        1,
+      ],
+      [
+        "FastAPI",
+        "HunarSetu",
+        "A WebSocket command channel handles speech input for a voice-first workshop lesson.",
+        3,
+      ],
+    ].map(([name, heading, description, i]) => ({
+      name: String(name),
+      heading: String(heading),
+      description: String(description),
+      route: work[Number(i)]?.path,
+      source: i === 3 ? hunar : undefined,
+    })),
+  },
+  {
+    id: "oracle",
+    title: "The Oracle",
+    aspect: "Portfolio knowledge",
+    action: "Ask the Oracle",
+    items: [
+      {
+        name: "",
+        heading: "Ask the Oracle",
+        description:
+          "Search Shubham’s work, skills and achievements. Answers come from this portfolio.",
+      },
+    ],
+  },
+  {
+    id: "horizon",
+    title: "The Final Horizon",
+    aspect: "Contact",
+    action: "",
+    items: [],
+  },
+];
+export function cycle(n: number, count: number) {
+  return ((n % count) + count) % count;
+}
+export const numeral = ["II", "III", "IV", "V", "VI", "VII"];

@@ -1,41 +1,55 @@
-# Shubham Garg · Portfolio
+# The Immortal Realm · Shubham Garg
 
-An interactive portfolio with a real-time exploded model, three engineering case studies, a recruiter overview and a one-page printable résumé. Each route has its own generated HTML. The drawing, project navigation and short experiments use the same public project data.
+A playable portfolio in React, TypeScript, Three.js and GLSL. The public professional pages are pre-rendered. The immersive route loads the renderer on demand, supports touch and keyboard input, and keeps audio off until requested.
 
-[Verification](TESTING.md) · [Attribution](ATTRIBUTION.md)
+[Verification](TESTING.md) · [Asset credits](ATTRIBUTION.md) · [Sky artwork](SKY-ART.md)
 
 ## Run locally
 
-Use Node 24 LTS and npm from the root of this repository.
+Use Node 24 and npm in this directory.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Vite prints the local URL. For the fully pre-rendered experience use `npm run build` followed by `npm run preview`. Use an HTTP server instead of opening files directly. There are no required API keys or paid services.
+For production-style routing and the JavaScript-free alternative, run `npm run build` and `npm run preview`. Open the local HTTP address printed by Vite. No API keys or external runtime services are required.
 
-## Explore
+## Explore the Realm
 
-| Path | What to try |
+Select the floating monument or **Enter the Realm**. The monument opens into the Forge. The violet portal goes back one room and the amber portal advances. Each doorway also has a labeled control. The compass opens the full map.
+
+| Control | Action |
 | --- | --- |
-| `/` | Drag the three-layer model, select a layer, or use the arrow buttons and project link. Static view turns off WebGL. |
-| `/recruiter` | Read the work without the renderer, look up skills and download the PDF. |
-| `/work/devsnap` | Select the date and headline to compare a shared color variable. |
-| `/work/legalsetu` | Compare a sample term in English and Hindi. |
-| `/experience/gydexp` | Change a guest request and compare guest and staff perspectives. |
-| `/resume` | Review the public contact links and print the HTML version. |
+| Arrow keys, A and D, or horizontal swipe | Select a different artifact or node |
+| Enter or select the foreground object | Inspect a project, read an inscription or trace a node |
+| Drag during inspection | Turn the object |
+| W and S or Page Down and Page Up | Travel through the next or previous portal |
+| M | Open the map |
+| Escape | Leave an inscription or close the map |
+| Pause | Freeze idle motion and skip camera flights |
+| Recruiter view | Open the professional overview without WebGL |
 
-## Content and artwork
+The Forge presents DevSnap, LegalSetu and HunarSetu. The Chamber records three competition results. The Nexus is a conceptual map of related GydeXP services. It illustrates engineering choices without exposing employer data. The Codex links technologies to their uses. The Oracle retrieves matching portfolio facts locally and offers a source with each answer. The Final Horizon links to professional profiles and the résumé.
 
-- Edit approved claims, skill links, milestones and the local answer index in `src/content.ts`. The page composition, career strip and résumé copy live in `src/App.tsx`. Keep personal source documents out of `public`.
-- `src/scene.ts` builds the models, silkscreen textures, lighting and pointer selection on demand. `src/Exhibit.tsx` manages stills, motion preferences and recovery. `src/Demo.tsx` contains illustrative examples using local data. The questions panel searches known facts locally. It sends no prompts to an external service.
-- Run `node scripts/posters.mjs` after changing the scene. Run `npm run build` then `npm run assets` after a résumé or hero change. The latter writes the PDF and social image to both public and dist. Review the result before releasing.
-- Chromium or installed Chrome is needed for rendering and browser checks. If neither is present, install the Playwright browser with `npx playwright install chromium`.
-- Run `npm run lint`, `npm test`, `npm run build`, `node tests/static.mjs`, `npm run test:e2e`, `node tests/recovery.mjs`, then `node tests/performance.mjs`. Reports and screenshots go to `test-results`. See [testing notes](TESTING.md).
+## Other routes
 
-## Static hosting
+| Path | Contents |
+| --- | --- |
+| `/recruiter` | Searchable work, skills, education, recognition, profile links and PDF |
+| `/work/devsnap` | Design handoff example and team submission |
+| `/work/legalsetu` | English and Hindi sample clauses and versioned sources |
+| `/experience/gydexp` | Guest request and staff review example |
+| `/resume` | Printable résumé with public professional links |
 
-Use this folder as the project root. Run `npm run build` and serve only `dist`. The included Vercel configuration specifies output, clean URLs, cache and browser headers. Other hosts should resolve clean routes to their respective directory index and use `404.html` for missing paths.
+## Maintenance
 
-Set `SITE_URL` to the final HTTPS origin at build time for canonical URLs, absolute social image links and a sitemap. The build also recognizes `VERCEL_PROJECT_PRODUCTION_URL`. Without an origin it omits the canonical and sitemap.
+- Edit professional facts in `src/content.ts` and the chapter-specific interpretation in `src/realm/atlas.ts`. Keep personal source documents outside the public directory.
+- The renderer in `src/realm/world.ts` owns one WebGL context. Rooms are created on first visit. The code in `monument.ts`, `ruins.ts`, `architecture.ts`, `relics.ts` and `constellations.ts` builds the interactive geometry. Sky and gate shaders live in `sky.ts` and `cosmos.ts`. The world clock, camera and adaptive pixel density respond to motion preferences.
+- `src/realm/Realm.tsx` handles navigation, inspection, accessible controls and recovery. `Oracle.tsx` contains the local question interface. `sound.ts` synthesizes the soundscape in Web Audio.
+- `src/scene.ts` and `src/Exhibit.tsx` power the separate professional case-study diagrams. Run `node scripts/posters.mjs` after changing them. Run `npm run assets` to regenerate the résumé, crest and social artwork. Use `npm run assets -- --realm-only` to keep the PDF unchanged.
+- Browser scripts require Playwright Chromium or an installed Chrome. Install with `npx playwright install chromium` if needed.
+
+## Hosting
+
+Build with `npm run build` and serve only `dist`. Preserve directory index routing and use `404.html` for missing paths. The Vercel configuration specifies clean URLs, browser headers and asset caching. Set `SITE_URL` at build time for absolute social and canonical URLs and a sitemap. The build also recognizes `VERCEL_PROJECT_PRODUCTION_URL`. The original portfolio is preserved at commit `c7d1f06`. Review the immersive branch before promoting changes to production.

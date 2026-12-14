@@ -23,7 +23,7 @@ for (const path of pages) {
     "";
   const label = title
     ? title + " — Shubham Garg"
-    : "Shubham Garg — Software Engineer";
+    : "Shubham Garg — The Immortal Realm";
   const description = p?.summary || profile.intro;
   const person = {
     "@context": "https://schema.org",

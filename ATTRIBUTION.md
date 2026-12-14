@@ -1,13 +1,20 @@
-# Assets and sources
+# Assets and supporting material
 
 | Item | Origin and use |
 | --- | --- |
-| SG monogram | Custom SVG in `public/sg.svg`. |
-| Three project objects | Custom Three.js geometry and canvas textures in `src/scene.ts`. Raised marks illustrate each project. They do not represent official product logos. |
-| Still images | `public/scene-*.webp` rendered locally from the same geometry. The preview image is a still from the site. |
-| Examples | Original poster, fictional agreement and booking request. No customer data, employer screenshots or generated event photos. |
-| Public résumé | Rewritten from the supplied résumé, rendered from `/resume`. Only professional profile and project links are embedded. |
-| Icons and fonts | Lucide icons, Inter, Inter Tight and IBM Plex Mono via npm. The page serves fonts locally. System fallback is used for Hindi. |
-| Content evidence | [DevSnap submission](https://devpost.com/software/devsnap), [LegalSetu source](https://github.com/Immortal-CyberGuy/legalsetu), the author's résumé and the links on the case pages. |
+| Obsidian monument, gold inlays, ruins, artifacts, chambers, portals and stars | Original procedural geometry, textures and GLSL in `src/realm`. The sculptures represent projects and achievements. |
+| Atmospheric sky textures | Two original images created with the built-in ImageGen tool and encoded as WebP. [Generation prompts and files](SKY-ART.md). |
+| Sound | Original Web Audio oscillators, filtered noise, envelopes and procedural reverb in `src/realm/sound.ts`. |
+| Crest and social preview | Original SVG and an opening-scene browser capture from `scripts/assets.mjs`. |
+| Professional diagrams | Three.js geometry and generated textures in `src/scene.ts` and locally rendered stills in `public/scene-*.webp`. Demo documents and booking examples are fictional. |
+| Icons and fonts | Lucide icons. Cinzel, Cormorant Garamond, Inter, Inter Tight and IBM Plex Mono served locally. The Hindi example uses system fallback fonts. |
+| Public résumé | Rewritten from the supplied résumé with public professional links only. |
 
-[Bundled third-party notices](public/third-party-notices.txt) include the license texts for React, React DOM, Scheduler, Three.js, Lucide and the fonts. Retain them with the build and update them after dependency changes.
+## Content
+
+- DevSnap is credited as a team project. See the [submission](https://devpost.com/software/devsnap) and [Adobe event recap](https://blog.developer.adobe.com/en/publish/2026/02/inside-the-24-hour-adobe-express-add-ons-for-enterprise-hackathon).
+- The [original LegalSetu repository](https://github.com/Immortal-CyberGuy/legalsetu) and [later edition](https://github.com/Immortal-CyberGuy/LEGALETU) support distinct stages of development.
+- HunarSetu is based on the repository’s [progress tracking](https://github.com/Immortal-CyberGuy/HunarSetu/blob/94011db77e5960cd90190b7917fb0901eefc4fae/web/core.js#L176-L251), [local storage](https://github.com/Immortal-CyberGuy/HunarSetu/blob/94011db77e5960cd90190b7917fb0901eefc4fae/web/store.js#L116-L162) and [voice commands](https://github.com/Immortal-CyberGuy/HunarSetu/blob/94011db77e5960cd90190b7917fb0901eefc4fae/server/app.py#L28-L146). These are source observations. There is no claim of production usage or solo authorship.
+- The supplied résumé supports the GydeXP internship, education and Hack-A-Tone placement. The Industrial Ideathon entry follows [Shubham’s post](https://www.linkedin.com/posts/real-shubham-garg_industrialideathon2025-innovation-winners-activity-7364955560972120064-2CI9) for the track-specific result. No original event photographs were available for reuse. The hall uses symbolic sculptures and links to supporting material.
+
+[Third-party notices](public/third-party-notices.txt) cover React, React DOM, Scheduler, Three.js, Lucide and the fonts. Retain the notices with the build.

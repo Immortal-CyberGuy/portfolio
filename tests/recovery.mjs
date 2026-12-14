@@ -4,6 +4,18 @@ import { preview } from "vite";
 const server = await preview({ preview: { host: "127.0.0.1" } });
 const browser = await launch();
 const root = server.resolvedUrls.local[0];
+const fallback = (page) =>
+  page.getByRole("link", { name: /Explore without 3D/i });
+async function openRecruiter(page, touch = false) {
+  const link = fallback(page);
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), "/recruiter");
+  if (touch) await link.tap();
+  else await link.click();
+  await page.waitForURL("**/recruiter");
+  await page.locator('a.work-row[href="/work/legalsetu"]').waitFor();
+  assert.equal(await page.locator(".realm-canvas").count(), 0);
+}
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -18,9 +30,8 @@ try {
     };
   });
   await page.goto(root);
-  await page.getByText("Retry 3D").waitFor();
-  await page.getByLabel("Next project").tap();
-  await page.locator(".current").tap();
+  await openRecruiter(page, true);
+  await page.locator('a.work-row[href="/work/legalsetu"]').tap();
   await page.waitForURL("**/work/legalsetu");
   await page.getByText("हिन्दी").tap();
   await page.getByRole("button", { name: "Term", exact: true }).tap();
@@ -41,28 +52,42 @@ try {
       path,
     );
   }
+  await page.close();
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  await plain.goto(root);
+  await openRecruiter(plain);
+  await plain.close();
   const desk = await browser.newPage({
     viewport: { width: 1280, height: 720 },
+    reducedMotion: "no-preference",
   });
   await desk.goto(root);
-  await desk.waitForSelector("canvas[data-ready]");
-  await desk.keyboard.press("Tab");
-  await desk.keyboard.press("Enter");
-  assert.equal(new URL(desk.url()).hash, "#main");
-  const rect = await desk.locator("canvas").boundingBox();
-  const x = rect.x + rect.width * 0.5,
-    y = rect.y + rect.height * 0.35;
-  await desk.mouse.move(x, y);
-  await desk.mouse.down();
-  await desk.mouse.move(x + 130, y, { steps: 8 });
-  await desk.mouse.up();
-  await desk.waitForTimeout(800);
-  await desk.screenshot({ path: "test-results/rotated.png" });
-  assert.equal(new URL(desk.url()).pathname, "/");
-  await desk.getByText("Static view").click();
-  await desk.getByText("Enable 3D").waitFor();
+  const canvas = desk.locator("canvas.realm-canvas[data-ready]");
+  await canvas.waitFor();
+  const button = (name) => desk.getByRole("button", { name });
+  await button(/pause motion/i).press("Enter");
+  await button(/resume motion/i).waitFor();
+  const off = button(/sound off/i);
+  const on = button(/sound on/i);
+  assert.equal(await off.getAttribute("aria-pressed"), "false");
+  await off.click();
+  await on.waitFor();
+  assert.equal(await on.getAttribute("aria-pressed"), "true");
+  await on.click();
+  await off.waitFor();
+  await button(/resume motion/i).press("Enter");
+  await button(/pause motion/i).waitFor();
+  await canvas.evaluate((el) => {
+    const ext = el.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (ext) ext.loseContext();
+    else el.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await openRecruiter(desk);
+  await desk.locator(".skip").press("Enter");
+  await desk.waitForURL("**/recruiter#main");
+  await desk.close();
   console.log(
-    "Touch, WebGL blocked, narrow case pages, skip navigation, drag and static view passed.",
+    "Touch, blocked WebGL, JS disabled, narrow case pages, motion and sound controls, context loss, recruiter fallback and skip navigation passed.",
   );
 } finally {
   await browser.close();
