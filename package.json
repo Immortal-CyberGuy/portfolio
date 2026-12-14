@@ -14,6 +14,7 @@
     "test:e2e": "node tests/browser.mjs",
     "test:system": "node tests/slice.mjs && node tests/system.mjs && node tests/motion.mjs",
     "test:story": "node tests/story.mjs && node tests/story-motion.mjs",
+    "test:collections": "node tests/collections.mjs && node tests/collection-motion.mjs",
     "assets": "node scripts/assets.mjs",
     "lint": "eslint src"
   },

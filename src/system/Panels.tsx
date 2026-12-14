@@ -1,12 +1,4 @@
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Minus,
-  Plus,
-  Search,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useState } from "react";
 import { profile, builds } from "../content";
 import {
@@ -16,15 +8,11 @@ import {
   specs,
   clauses,
   steps,
-  trophies,
-  photos,
-  network,
   terms,
-  neighborhood,
   answer,
   topics,
 } from "./data";
-import type { Mode, View } from "./engine";
+import type { View } from "./engine";
 
 export function Tabs({
   items,
@@ -215,87 +203,16 @@ export function ProjectPanel({
     </>
   );
 }
-export function VaultPanel({
-  v,
-  choose,
-  setPhase,
-}: Pick<Tools, "v" | "choose" | "setPhase">) {
-  const award = trophies[v.choice],
-    pic = photos[v.choice];
-  return (
-    <>
-      <small>Evidence / 0{v.choice + 1} of 06</small>
-      <h2>{award.name.split(" · ")[0]}</h2>
-      <Tabs
-        items={[
-          "Adobe",
-          "IIT Delhi",
-          "Ideathon",
-          "CodeClash",
-          "AlgoVerse",
-          "DSA",
-        ]}
-        selected={v.choice}
-        pick={choose}
-      />
-      <button className="run" onClick={() => setPhase(v.phase ? 0 : 1)}>
-        {v.phase ? "Close vault" : "Open vault"} <ChevronRight />
-      </button>
-      {v.phase > 0 && (
-        <>
-          <h3>{award.place}</h3>
-          <p>{award.desc}</p>
-          {pic && (
-            <a className="event-link" href={"/events/" + pic + ".jpg"}>
-              <img
-                src={"/events/" + pic + ".jpg"}
-                alt={
-                  pic === "ceremony"
-                    ? "Team BharatVeer at the Ideathon award ceremony"
-                    : "Team photo from the summer hackathon recap"
-                }
-              />
-            </a>
-          )}
-          <a className="source" href={award.url}>
-            {v.choice === 5
-              ? "Résumé"
-              : v.choice === 0
-                ? "Adobe recap"
-                : "LinkedIn post"}{" "}
-            <ArrowUpRight />
-          </a>
-        </>
-      )}
-    </>
-  );
-}
 type GraphProps = {
   v: View;
   guided: boolean;
   center: (s: string) => void;
-  change: (s: Partial<Pick<View, "zoom" | "turn" | "tilt">>) => void;
-  go: (mode: Mode) => void;
   jump: (s: string) => void;
 };
-export function KnowledgePanel({
-  v,
-  center,
-  change,
-  go,
-  jump,
-  guided,
-}: GraphProps) {
-  const [group, setGroup] = useState(0);
+export function KnowledgePanel({ v, center, jump, guided }: GraphProps) {
   const [q, ask] = useState("How have you used " + v.filter + "?");
   const [key, submit] = useState(v.filter);
-  const a = answer(key),
-    isQuery = v.mode === "query";
-  const record = network.find((n) => n.name === v.filter);
-  const visible = terms.filter(
-    (x) => !group || (group === 1) === network.some((n) => n.name === x),
-  );
-  const detail = neighborhood(v.filter).slice(1).join(", ");
+  const a = answer(key);
   const run = (s: string) => {
     submit(s);
     ask(s);
@@ -306,7 +223,7 @@ export function KnowledgePanel({
       "GydeXP";
     center(name);
   };
-  return isQuery ? (
+  return (
     <>
       <small>
         {guided ? "06   /   Local search" : "Profile index / Local search"}
@@ -350,99 +267,6 @@ export function KnowledgePanel({
         Deterministic search across the résumé, public posts and project
         sources.
       </p>
-    </>
-  ) : (
-    <>
-      <small>
-        {guided
-          ? "05    /    Tools behind the work"
-          : "Knowledge graph / Topic focus"}
-      </small>
-      <h2>{v.filter}</h2>
-      {guided && (
-        <p className="story-copy">
-          {v.filter === "DevSnap"
-            ? "The panel shows the design. A separate Adobe sandbox reads it. Follow TypeScript to see where I used the same language on the hotel backend."
-            : v.filter === "LegalSetu"
-              ? "LegalSetu also had to connect two people. Follow Redis from its consultation service back to the hotel email agent."
-              : record?.summary ||
-                "Each connection leads to a project or system where I used this tool. Choose a node to follow it."}
-        </p>
-      )}
-      <Tabs
-        items={["All", "Work", "Technologies & events"]}
-        selected={group}
-        pick={(i) => {
-          setGroup(i);
-          if (i === 1 && !record) center("GydeXP");
-          if (i === 2 && record) center("Redis");
-        }}
-      />
-      <select
-        aria-label="Focus on a topic"
-        value={v.filter}
-        onChange={(e) => center(e.target.value)}
-      >
-        {[...new Set([v.filter, ...visible])].map((s) => (
-          <option key={s}>{s}</option>
-        ))}
-      </select>
-      <div className="orbit">
-        <button
-          aria-label="Rotate left"
-          onClick={() => change({ turn: v.turn - 0.38 })}
-        >
-          <ChevronLeft />
-        </button>
-        <button
-          aria-label="Rotate right"
-          onClick={() => change({ turn: v.turn + 0.38 })}
-        >
-          <ChevronRight />
-        </button>
-        <button
-          aria-label="Zoom in"
-          onClick={() => change({ zoom: Math.max(0.6, v.zoom - 0.12) })}
-        >
-          <Plus />
-        </button>
-        <button
-          aria-label="Zoom out"
-          onClick={() => change({ zoom: Math.min(1.7, v.zoom + 0.12) })}
-        >
-          <Minus />
-        </button>
-        <button aria-label="Reset graph" onClick={() => center("Redis")}>
-          <RotateCcw />
-        </button>
-      </div>
-      <h3>Connections</h3>
-      <p className="note" title={detail}>
-        The small blue nodes show the next set of connections. Drag to orbit or
-        scroll to zoom.
-      </p>
-      <div className="choices">
-        {neighborhood(v.filter)
-          .slice(1)
-          .map((s) => (
-            <button key={s} onClick={() => center(s)}>
-              {s}
-            </button>
-          ))}
-      </div>
-      {record && (
-        <>
-          {!guided && <p>{record.summary}</p>}
-          <a className="source" href={record.url}>
-            Evidence <ArrowUpRight />
-          </a>
-        </>
-      )}
-      {!guided && (
-        <button className="run" onClick={() => go("query")}>
-          Search profile <ChevronRight />
-        </button>
-      )}
     </>
   );
 }

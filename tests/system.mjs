@@ -68,15 +68,15 @@ try {
   assert.match(await p.locator("h3").innerText(), /centre/i);
   await scene("Knowledge Graph", "graph");
   await shot("graph");
-  await p.getByLabel("Focus on a topic").selectOption("Property platform");
+  await p.getByLabel("Project or system").selectOption("Property platform");
   await click("Rotate right");
   await shot("network");
   await scene("Achievement Vault", "vault");
+  await click("Close vault");
   await shot("locked");
   await click("Open vault");
   await shot("adobe");
   await click("Ideathon");
-  await click("Open vault");
   await shot("ideathon");
   await scene("Intelligence Interface", "query");
   await shot("search");
@@ -96,7 +96,6 @@ try {
   await shot("graph-mobile");
   await scene("Achievement Vault", "vault");
   await click("DSA");
-  await click("Open vault");
   await shot("dsa-mobile");
   await scene("AI Email Agent", "mail");
   await shot("mail-mobile");

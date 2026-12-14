@@ -1,0 +1,426 @@
+.system[data-view="vault"] {
+  --ice: #ffdb95;
+  background:
+    radial-gradient(ellipse 30% 50% at 32% 48%, #583d2094, transparent),
+    radial-gradient(ellipse at 47% 42%, #202935, #090f16 60%, #030507);
+}
+.system[data-view="vault"] .advance {
+  background: #ffe4b0;
+  color: #19140e;
+  border-color: #ffe4b0;
+}
+.system .medal-index {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 21px 0 15px;
+  gap: 1px;
+}
+.system .medal-index button {
+  font-size: clamp(9px, 0.7vw, 11px);
+  color: #a9b6bf;
+  gap: 6px;
+  padding: 9px 0 11px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--hair);
+}
+.system .medal-index span {
+  font: 500 14px var(--mono);
+  letter-spacing: 0.08em;
+}
+.system .medal-index span:before {
+  content: attr(data-digit);
+}
+.system .chip-face.hub[data-long="true"] strong {
+  font-size: clamp(9px, calc(0.104 * var(--die)), 22px);
+}
+.system .medal-index [aria-pressed="true"] {
+  border-color: var(--ice);
+  color: var(--ice);
+  background: linear-gradient(transparent, #d49c4321);
+}
+.system .medal-controls,
+.system .evidence,
+.system .medals h3,
+.system .result-head,
+.system .result-head div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.system .medal-controls button {
+  height: 39px;
+  border: 1px solid #ffe6ae44;
+  width: 43px;
+  border-radius: 3px;
+  color: var(--ice);
+}
+.system .medal-controls .flip {
+  flex: 1;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.system .medal-controls button:hover {
+  background: #f8ce8817;
+}
+.system .medal-info {
+  margin-top: 31px;
+}
+.system .medals h2 {
+  margin: 7px 0 12px;
+  font-size: clamp(28px, 2.45vw, 42px);
+}
+.system .medals h3 {
+  margin: 0 0 15px;
+  color: var(--ice);
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.system .medals h3 svg {
+  height: 20px;
+  width: 20px;
+}
+.system .evidence {
+  border-top: 1px solid var(--hair);
+  margin-top: 20px;
+  padding-top: 13px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.system .evidence :is(button, a) {
+  font-size: 12px;
+  gap: 4px;
+  color: #ffe4b5;
+  min-height: 32px;
+}
+.system .evidence :is(button, a):hover {
+  text-decoration: underline;
+}
+.system .evidence img {
+  height: 42px;
+  width: 56px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.system .evidence svg {
+  height: 14px;
+  width: 14px;
+}
+.system .chip-face {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.027 * var(--die));
+  color: #cfbbff;
+  visibility: hidden;
+  line-height: 1.05;
+  justify-content: center;
+  padding: 0 2px;
+  white-space: normal;
+  letter-spacing: -0.015em;
+  --die: 100px;
+}
+.system .chip-face[data-kind="project"] {
+  color: #88efff;
+}
+.system .chip-face {
+  transition: color 0.18s;
+}
+.system .chip-face svg {
+  width: calc(0.142 * var(--die));
+  height: calc(0.142 * var(--die));
+  flex: none;
+  stroke-width: 1.65;
+}
+.system .chip-face strong {
+  color: #f1f4ff;
+  font-size: clamp(9px, calc(0.087 * var(--die)), 17px);
+  font-weight: 550;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.system .chip-face.hub {
+  gap: calc(0.062 * var(--die));
+}
+.system .chip-face.hub svg {
+  width: calc(0.23 * var(--die));
+  height: calc(0.23 * var(--die));
+}
+.system .chip-face.hub strong {
+  font-size: clamp(10px, calc(0.126 * var(--die)), 27px);
+  letter-spacing: -0.036em;
+}
+.system .chip-face.hub span {
+  font: 500 clamp(7px, calc(0.068 * var(--die)), 13px) var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.system .chip-face:hover,
+.system .chip-face.aim {
+  color: #fff;
+  text-shadow: 0 0 12px #aeefff66;
+}
+.system .chip-face:hover svg {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.system .map-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 15px 0 20px;
+  gap: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.system .map-modes button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #aabac7;
+}
+.system .map-modes button[aria-pressed="true"] {
+  background: linear-gradient(transparent, #78eaff1c);
+  color: #92edff;
+  border-color: #86eaff;
+}
+.system .map-modes button:last-child[aria-pressed="true"] {
+  background: linear-gradient(transparent, #af93fa24);
+  color: #d3beff;
+  border-color: #c2a6ff;
+}
+.system .skill-map label,
+.system .result-head small {
+  color: #b7c4ce;
+  font: 500 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.system .skill-map select {
+  font-size: 17px;
+  font-weight: 500;
+  min-height: 45px;
+  margin: 7px 0 10px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.system .skill-map p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 2px 0 14px;
+}
+.system .result-head {
+  justify-content: space-between;
+  margin: 10px 0 5px;
+  min-height: 28px;
+}
+.system .result-head div {
+  color: #cbd8e3;
+  font: 10px var(--mono);
+}
+.system .result-head button {
+  background: #14212d;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+}
+.system .skill-links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+.system .project-links {
+  display: grid;
+}
+.system :is(.skill-links-grid, .project-links) button {
+  justify-content: flex-start;
+  min-height: 42px;
+  border-top: 1px solid var(--hair);
+  text-align: left;
+  font-size: 13px;
+  gap: 8px;
+  padding: 8px 0;
+}
+.system .project-links button {
+  min-height: 52px;
+}
+.system .skill-links-grid button:hover {
+  color: #d3beff;
+}
+.system :is(.skill-links-grid, .project-links) svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--ice);
+}
+.system .skill-links-grid button svg {
+  color: #c7afff;
+}
+.system :is(.skill-links-grid, .project-links) svg:last-child {
+  margin-left: auto;
+  opacity: 0.6;
+  width: 13px;
+}
+.system .project-links em {
+  display: block;
+  line-height: 1.4;
+  margin-top: 2px;
+  color: #adbcc7;
+  font:
+    normal 12px/1.4 "Inter Variable",
+    sans-serif;
+}
+.system .skill-map .source {
+  margin: 12px 0 0;
+  font-size: 11px;
+}
+.system .skill-map .orbit {
+  margin: 15px 0 0;
+}
+.system .medal-info,
+.system .map-results {
+  animation: collection-in 0.34s ease-out both;
+}
+@keyframes collection-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.system[data-reduce="true"] :is(.medal-info, .map-results) {
+  animation: none;
+}
+@media (min-width: 760px) and (min-aspect-ratio: 112/100) {
+  .system[data-guided="false"]:is([data-view="graph"], [data-view="vault"])
+    .inspector {
+    width: clamp(305px, 29vw, 452px);
+    padding-left: clamp(16px, 1.9vw, 32px);
+    max-height: 72vh;
+  }
+}
+@media (max-width: 759px), (max-aspect-ratio: 112/100), (max-height: 760px) {
+  .system .medal-index {
+    margin: 8px 0 10px;
+  }
+  .system .medal-index button {
+    padding: 6px 0 7px;
+    gap: 3px;
+  }
+  .system .medal-index span {
+    font-size: 12px;
+  }
+  .system .medal-info {
+    margin-top: 14px;
+  }
+  .system .medals h2 {
+    margin: 4px 0 6px;
+  }
+  .system .medals h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+  }
+  .system .medals p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .system .evidence {
+    padding: 7px 0;
+    margin-top: 10px;
+  }
+  .system .map-modes {
+    margin: 5px 0 10px;
+  }
+  .system .map-modes button {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .system .skill-map select {
+    min-height: 39px;
+    margin: 5px 0 8px;
+    font-size: 16px;
+  }
+  .system .skill-map p {
+    margin: 0 0 8px;
+  }
+  .system .result-head {
+    margin: 4px 0;
+  }
+  .system :is(.skill-links-grid, .project-links) button {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .system .skill-map .orbit {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 759px), (max-aspect-ratio: 112/100) {
+  .system[data-view="vault"] {
+    background:
+      radial-gradient(ellipse 65% 28% at 46% 28%, #503c24aa, transparent),
+      linear-gradient(#060b10, #111a22 42%, #060c12);
+  }
+  .system .chip-face:not(.hub) svg {
+    display: none;
+  }
+  .system .chip-face:not(.hub) strong {
+    font-size: clamp(8px, calc(0.144 * var(--die)), 13px);
+  }
+  .system .chip-face.hub strong {
+    font-size: clamp(9px, calc(0.153 * var(--die)), 18px);
+  }
+  .system .chip-face[data-long="true"] strong {
+    font-size: clamp(8px, calc(0.126 * var(--die)), 13px);
+  }
+  .system .chip-face.hub span {
+    font-size: 7px;
+  }
+  .system .skill-map > small {
+    display: none;
+  }
+  .system .map-modes {
+    margin: 0 0 8px;
+  }
+  .system .skill-map label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .system .skill-map select {
+    margin-top: 0;
+  }
+  .system .skill-map .source {
+    float: left;
+    margin: 8px 0 0;
+    min-height: 32px;
+  }
+  .system .skill-map .orbit {
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 6px 0 0;
+  }
+  .system .skill-map .orbit button {
+    width: 30px;
+    height: 30px;
+  }
+  .system:is([data-view="graph"], [data-view="vault"]) .inspector {
+    padding-bottom: 9px;
+  }
+  .system .evidence {
+    padding: 4px 0 0;
+    margin-top: 8px;
+  }
+  .system .medals h2 {
+    font-size: 24px;
+  }
+  .system .medal-controls button {
+    height: 34px;
+  }
+}

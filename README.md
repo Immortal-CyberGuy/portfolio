@@ -17,8 +17,8 @@ Drag to rotate the machine, use the wheel or **Explode core** to separate the la
 1. **Intelligence Core** uses six rotating assemblies, a programmable optical surface and a custom studio reflection map.
 2. **System Architect** runs two local GydeXP examples. Try the follow-up with and without saved context. Then switch the requested property without changing the signed-in property. Select any named module to examine its state.
 3. **Project Engine** demonstrates a design export, a bilingual field review and separate lesson playback and completion states.
-4. **Achievement Vault** opens six mechanical exhibits and links their evidence.
-5. **Knowledge Graph** shows direct and second-degree relationships. Select a topic or an edge label, drag to orbit and use the zoom controls.
+4. **[Achievement Vault](/#explore/vault)** opens automatically. Select any of the six numbers on the dial, use the previous and next controls, or tap the open medal to advance. The original illustrations represent the achievements. Event photos, posts and source links are available alongside them.
+5. **[Knowledge Graph](/#explore/graph)** has two directions. Start with a cyan project to inspect its technology stack. Choose a violet skill to see the projects using it. Larger stacks have a second page. Drag to tilt, use the zoom controls or select the central chip to reset the view.
 6. **Intelligence Interface** uses deterministic local matching. Search for Redis and open the related scene.
 7. **Final Transmission** assembles the SG mark and links to professional channels.
 
@@ -41,4 +41,4 @@ Drag to rotate the machine, use the wheel or **Explode core** to separate the la
 
 ## Deployment
 
-Use the preview environment for review. The release before the guided story is preserved at `32dde5b` on `backup/immortal-system-live`. The earlier Realm version is archived at `bfcf4ba` on `backup/immortal-realm-production`. Vercel builds the static site into `dist`. Set `SITE_URL` for a custom canonical domain.
+The previous story release is preserved at `6d3dc28` on `backup/before-vault-graph`. The release before the guided story is preserved at `32dde5b` on `backup/immortal-system-live`. The earlier Realm version is archived at `bfcf4ba` on `backup/immortal-realm-production`. Vercel builds the static site into `dist`. Set `SITE_URL` for a custom canonical domain.

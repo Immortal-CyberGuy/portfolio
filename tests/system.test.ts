@@ -4,6 +4,42 @@ import { mailTrace, samples, advance } from "../src/system/trace";
 import { propertyTrace } from "../src/system/trace";
 import { neighborhood, answer } from "../src/system/data";
 import {
+  bank,
+  bankSize,
+  projectsByName,
+  connections,
+  skillNames,
+  archiveTitles,
+} from "../src/system/skills";
+import { trophies } from "../src/system/data";
+
+test("Project and skill lookups are disjoint, complete and reversible", () => {
+  assert.equal(new Set(skillNames).size, skillNames.length);
+  for (const name of [...skillNames, ...projectsByName.map((p) => p.name)]) {
+    const links = connections(name);
+    assert.ok(links.length > 0, name);
+    assert.equal(new Set(links).size, links.length);
+    for (const other of links) {
+      assert.notEqual(skillNames.includes(name), skillNames.includes(other));
+      assert.ok(connections(other).includes(name), name + " / " + other);
+    }
+    const pages = Math.ceil(links.length / bankSize);
+    assert.deepEqual(
+      Array.from({ length: pages }, (_, i) => bank(name, i).slice(1)).flat(),
+      links,
+    );
+  }
+  assert.deepEqual(connections("Redis"), ["Email agent", "LegalSetu"]);
+  assert.deepEqual(connections("TypeScript"), [
+    "DevSnap",
+    "LegalSetu",
+    "Property platform",
+  ]);
+  assert.equal(archiveTitles.length, trophies.length);
+  for (const [, project] of archiveTitles)
+    if (project) assert.ok(connections(project).length);
+});
+import {
   layers,
   locationFor,
   modes,

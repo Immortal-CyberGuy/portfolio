@@ -23,14 +23,10 @@ import {
   portals,
   properties,
 } from "./trace";
-import { neighborhood, terms, projectNames } from "./data";
-import {
-  Tabs,
-  KnowledgePanel,
-  ProjectPanel,
-  VaultPanel,
-  EndPanel,
-} from "./Panels";
+import { terms, projectNames } from "./data";
+import { AwardPanel, SkillsPanel, Chip } from "./Collections";
+import { bank, graphFocus } from "./skills";
+import { Tabs, KnowledgePanel, ProjectPanel, EndPanel } from "./Panels";
 import type { Mode, View, install } from "./engine";
 import {
   chapters,
@@ -77,6 +73,8 @@ export function System() {
     [phase, setPhase] = useState(0),
     [variant, setVariant] = useState(0),
     [size, setSize] = useState(72);
+  const [page, setPage] = useState(0),
+    [reset, resetGraph] = useState(0);
   const [filter, setFilter] = useState("Redis"),
     [orbit, setOrbit] = useState({ zoom: 1, turn: 0, tilt: 0 });
   const property = mode === "property",
@@ -85,7 +83,7 @@ export function System() {
   const trace = property
       ? propertyTrace(session, request, staff, remind)
       : mailTrace(text, memory),
-    names = graph ? neighborhood(filter) : property ? portals : mailNodes;
+    names = graph ? bank(filter, page) : property ? portals : mailNodes;
   const n = trace.path.length,
     idx = modes.indexOf(mode),
     home = mode === "core";
@@ -105,6 +103,8 @@ export function System() {
     choice,
     phase,
     filter,
+    page,
+    reset,
     variant,
     size,
   };
@@ -138,7 +138,9 @@ export function System() {
     setVariant(0);
   }
   function center(term: string) {
-    setFilter(term);
+    setFilter(graphFocus(term));
+    setPage(0);
+    resetGraph((count) => count + 1);
     setOrbit({ zoom: 1, turn: 0, tilt: 0 });
   }
   function playSample() {
@@ -157,11 +159,12 @@ export function System() {
     guide(reading);
     act("reset");
     choose(0);
+    if (dest === "vault" && !reading) setPhase(1);
     if (dest === "graph")
       center(
         reading
           ? contextForAward(mode === "vault" ? choice : tourAward)
-          : "Redis",
+          : "DevSnap",
       );
     if (dest === "query")
       center(reading && mode === "graph" ? filter : "Redis");
@@ -196,10 +199,15 @@ export function System() {
     }
     act("pause");
     guide(false);
+    if (mode === "vault") setPhase(1);
     history.pushState(null, "", locationFor(mode, false));
   }
   function step(direction: number) {
-    go(nextMode(mode, direction), home || guided);
+    const next = nextMode(mode, direction);
+    go(next, home || guided);
+    if (!guided && next === "graph" && mode === "vault" && choice < 4)
+      center(contextForAward(choice));
+    if (!guided && next === "query" && mode === "graph") center(filter);
   }
   function switchExample() {
     cancelCue();
@@ -254,7 +262,13 @@ export function System() {
       return;
     }
     if (graph) {
+      if (!names[i]) return;
       if (mode === "query") go("graph");
+      if (i === 0 && mode === "graph") {
+        resetGraph((count) => count + 1);
+        setOrbit({ turn: 0, tilt: 0, zoom: 1 });
+        return;
+      }
       center(names[i]);
       return;
     }
@@ -264,7 +278,11 @@ export function System() {
       return;
     }
     if (mode === "vault") {
-      setPhase(phase ? 0 : 1);
+      if (!guided && i < 6) {
+        select(i);
+        setPhase(1);
+      } else if (!guided && phase) select((choice + 1) % 6);
+      else setPhase(phase ? 0 : 1);
       return;
     }
     if (mode === "end") {
@@ -330,7 +348,7 @@ export function System() {
   }, [menu, reduce]);
   useEffect(() => {
     if (inspector.current) inspector.current.scrollTop = 0;
-  }, [mode, guided, choice]);
+  }, [mode, guided, choice, filter]);
   useEffect(() => {
     if (!clock.running) return;
     const timer = setTimeout(
@@ -467,12 +485,16 @@ export function System() {
         )}
         {!home && (
           <>
-            {(lab || graph) &&
+            {graph &&
+              names.map((name, i) => (
+                <Chip key={name} index={i} name={name} select={() => pick(i)} />
+              ))}
+            {lab &&
               names.map((name, i) => (
                 <button
                   className={
                     "node-label " +
-                    ((graph ? 0 : focus < 0 ? trace.path[clock.i] : focus) === i
+                    ((focus < 0 ? trace.path[clock.i] : focus) === i
                       ? "active"
                       : "")
                   }
@@ -680,15 +702,33 @@ export function System() {
                 />
               )}
               {!custom && mode === "vault" && (
-                <VaultPanel {...{ v: view, choose, setPhase }} />
+                <AwardPanel
+                  v={view}
+                  show={(i) => {
+                    select(i);
+                    setPhase(1);
+                  }}
+                  setPhase={setPhase}
+                  openGraph={(term) => {
+                    go("graph");
+                    center(term);
+                  }}
+                />
               )}
-              {graph && (
+              {mode === "graph" && (
+                <SkillsPanel
+                  v={view}
+                  guided={guided}
+                  center={center}
+                  setPage={setPage}
+                  change={(o) => setOrbit({ ...orbit, ...o })}
+                />
+              )}
+              {mode === "query" && (
                 <KnowledgePanel
                   v={view}
                   guided={guided}
                   center={center}
-                  change={(o) => setOrbit({ ...orbit, ...o })}
-                  go={(dest) => go(dest, guided)}
                   jump={jump}
                 />
               )}

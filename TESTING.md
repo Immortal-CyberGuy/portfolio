@@ -8,6 +8,7 @@ Use Node 24 and Playwright Chromium or Chrome. Run commands from the portfolio d
 | `npm run build` and `node tests/static.mjs` | TypeScript, pre-rendering, route anchors, assets and professional content checks |
 | `npm run test:system` | Core, stage inspection, replay, tenant isolation, sample export, paper folding, vault, graph, local search and WebGL failure |
 | `npm run test:story` | Guided walkthrough on desktop and mobile, context and access branches, history, axe checks, camera transitions and pause timing |
+| `npm run test:collections` | Vault controls, evidence, project and skill navigation, larger stacks, responsive 3D labels, accessibility, transitions and rapid changes |
 | `npm run test:e2e` | Desktop and phone layout, axe checks, recruiter routes, no JavaScript and case model recovery |
 | `node tests/profile.mjs` | Recruiter photos and the two-property sample at desktop and mobile sizes |
 

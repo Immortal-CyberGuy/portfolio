@@ -4,7 +4,9 @@ import { board } from "./board";
 import { transmission } from "./flight";
 import { modes } from "./chapters";
 import { projects } from "./projects";
-import { graph, vault, insignia } from "./exhibits";
+import { insignia } from "./exhibits";
+import { vault } from "./vault";
+import { graph } from "./skillBoard";
 import { group, materials, studio, glowMap, vec } from "./metal";
 export type Mode =
   | "core"
@@ -32,6 +34,8 @@ export type View = {
   choice: number;
   phase: number;
   filter: string;
+  reset: number;
+  page: number;
   variant: number;
   size: number;
 };
@@ -211,7 +215,10 @@ export function install(
       zoom = 1;
       hover = -1;
     }
-    if (v.filter !== view.filter && v.mode === "graph") {
+    if (
+      (v.reset !== view.reset || v.filter !== view.filter) &&
+      v.mode === "graph"
+    ) {
       drag = 0;
       dragY = 0;
       zoom = 1;
@@ -225,7 +232,8 @@ export function install(
     pins = Array.from(shell.querySelectorAll<HTMLElement>("[data-pin]"));
   }
   refresh(view);
-  const projected = vec();
+  const projected = vec(),
+    edge = vec();
   function render(now: number) {
     raf = requestAnimationFrame(render);
     if (document.hidden || !w || !h) return;
@@ -303,17 +311,33 @@ export function install(
       );
       if (view.choice === 0 && view.phase) span *= 1.15;
     } else if (mode === "vault") {
-      targets = (archive ??= vault(root, m, glow)).update(view, t, dt, drag);
-      if (view.phase) span *= 1.22;
+      targets = (archive ??= vault(root, m, glow)).update(
+        view,
+        t,
+        dt,
+        drag,
+        arrival,
+        x,
+        y,
+      );
+      span = mobile
+        ? Math.max(18.1, 7.28 / camera.aspect)
+        : Math.max(8.82, 11.92 / camera.aspect);
     } else if (mode === "graph" || mode === "query") {
-      targets = (maps[mode] ??= graph(root, m, glow)).update(
+      targets = (maps[mode] ??= graph(root, m)).update(
         view,
         t,
         drag,
         dragY,
         dt,
+        hover,
+        mobile,
       );
-      span *= zoom * view.zoom * 1.13;
+      span =
+        (mobile
+          ? Math.max(16.7, 9.35 / camera.aspect)
+          : Math.max(9.04, 15.35 / camera.aspect)) *
+        clamp(zoom * view.zoom, 0.84, 1.45);
     } else if (mode === "end") {
       targets = (finale ??= insignia(root, m, glow))(
         t,
@@ -363,34 +387,30 @@ export function install(
         hover >= 0 ? "pointer" : home || mode === "graph" ? "grab" : "default";
     }
     dirty = false;
-    const occupied: number[][] = [];
+    const boardPins = mode === "graph" || mode === "query";
     for (const el of pins) {
       const i = Number(el.dataset.pin),
         obj = targets[i];
       if (!obj) continue;
       obj.getWorldPosition(projected);
       if (mode === "mail" || mode === "property") projected.y -= 0.44;
-      if (mode === "graph" || mode === "query") projected.y -= 0.34;
+      if (boardPins) {
+        obj.localToWorld(projected.set(0, 0, 0.36));
+        obj.localToWorld(edge.set(i ? 0.88 : 0.99, 0, 0.36)).project(camera);
+      }
       if (home && view.split) projected.x += i % 2 ? 1.12 : -1.12;
       projected.project(camera);
-      let px = ((projected.x + 1) * w) / 2,
+      const px = ((projected.x + 1) * w) / 2,
         py = ((1 - projected.y) * h) / 2;
-      if (mode === "graph" || mode === "query") {
-        const half =
-          el.textContent!.length * (mobile ? 2.8 : 3.4) + (mobile ? 7 : 13);
-        px = clamp(px, half + 7, (mobile ? w : w * 0.665) - half);
-        py = clamp(py, h * 0.12, h * (mobile ? 0.51 : 0.81));
-        for (
-          let k = 0;
-          k < 6 &&
-          occupied.some(
-            ([x, y, r]) =>
-              Math.abs(x - px) < half + r + 3 && Math.abs(y - py) < 28,
-          );
-          k++
-        )
-          py += py < h * (mobile ? 0.35 : 0.57) ? 29 : -29;
-        occupied.push([px, py, half]);
+      if (boardPins) {
+        const width = Math.abs(edge.x - projected.x) * w;
+        el.style.width = width + "px";
+        el.style.height = width * (i ? 0.46 : 0.89) + "px";
+        el.style.setProperty("--die", width + "px");
+        el.style.transform =
+          "translate(-50%,-50%) rotate(" +
+          Math.atan2((projected.y - edge.y) * h, (edge.x - projected.x) * w) +
+          "rad)";
       }
       el.style.left = home && mobile ? (i % 2 ? "97%" : "3%") : px + "px";
       el.style.top = py + "px";

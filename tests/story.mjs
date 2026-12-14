@@ -81,7 +81,7 @@ try {
   await shot("vault");
   await click(".advance");
   await shot("graph");
-  await p.getByLabel("Focus on a topic").selectOption("TypeScript");
+  await press("Focus on TypeScript");
   await click(".advance");
   await shot("query");
   assert.match(await p.locator(".inspector h3").innerText(), /TypeScript/i);
