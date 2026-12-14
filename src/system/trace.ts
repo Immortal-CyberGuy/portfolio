@@ -219,7 +219,7 @@ export function propertyTrace(
       (staff ? "." : " and the signed-in guest."),
   );
   const records = [
-    { id: "HH-018", state: "Deposit pending" },
+    { id: "HH-018", state: "Room 204 · Deposit pending" },
     { id: "LH-051", state: "Confirmed" },
   ];
   const row = records[request];
@@ -238,9 +238,12 @@ export function propertyTrace(
       ? request
         ? "Already paid. Suppress the reminder and update the staff portal."
         : "Queue a sample Twilio WhatsApp reminder. Publish the status only to the property's Socket.IO room."
-      : "Send " +
+      : "Return " +
           row.id +
-          " to the requesting portal. Payment status reflects a simulated Razorpay event.",
+          " to the requesting portal. " +
+          (request
+            ? "Lake House can see only its own record."
+            : "The guest can see room 204 at Hill House. No other hotel’s records were returned."),
   );
   return { stages, path, blocked: false };
 }

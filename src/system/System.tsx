@@ -11,6 +11,7 @@ import {
   Play,
   RotateCcw,
   Move3d,
+  BookOpen,
   Activity,
 } from "lucide-react";
 import {
@@ -31,46 +32,34 @@ import {
   EndPanel,
 } from "./Panels";
 import type { Mode, View, install } from "./engine";
-const modes: Mode[] = [
-  "core",
-  "mail",
-  "projects",
-  "graph",
-  "vault",
-  "query",
-  "end",
-];
-const titles = [
-  "Intelligence Core",
-  "System Architect",
-  "Project Engine",
-  "Knowledge Graph",
-  "Achievement Vault",
-  "Intelligence Interface",
-  "Final Transmission",
-];
-const parts = [
-  "Knowledge",
-  "Experience",
-  "Backend",
-  "AI email agent",
-  "Achievements",
-  "Projects",
-];
-const destinations: Mode[] = [
-  "graph",
-  "query",
-  "property",
-  "mail",
-  "vault",
-  "projects",
-];
+import {
+  chapters,
+  modes,
+  nextMode,
+  layers,
+  parseLocation,
+  locationFor,
+  awardForProject,
+  contextForAward,
+} from "./chapters";
+import {
+  JourneyBar,
+  StoryToggle,
+  MailStory,
+  DesignStory,
+  VaultStory,
+} from "./Story";
 export function System() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof install> | null>(null);
   const [mode, setMode] = useState<Mode>("core"),
     [split, setSplit] = useState(false),
     [menu, setMenu] = useState(false);
+  const [guided, guide] = useState(false);
+  const [tourAward, setTourAward] = useState(0);
+  const pending = useRef<number | undefined>(undefined);
+  const inspector = useRef<HTMLElement>(null);
+  const indexButton = useRef<HTMLButtonElement>(null);
   const [failed, fail] = useState(false),
     [loaded, load] = useState(false),
     [reduce, setReduce] = useState(false);
@@ -79,6 +68,7 @@ export function System() {
   const [clock, setClock] = useState({ i: 0, running: false }),
     [focus, inspect] = useState(-1);
   const [stamp, start] = useState(0);
+  const [held, hold] = useState(0);
   const [session, setSession] = useState(0),
     [request, setRequest] = useState(0),
     [staff, role] = useState(false),
@@ -97,7 +87,7 @@ export function System() {
       : mailTrace(text, memory),
     names = graph ? neighborhood(filter) : property ? portals : mailNodes;
   const n = trace.path.length,
-    idx = property ? 1 : modes.indexOf(mode),
+    idx = modes.indexOf(mode),
     home = mode === "core";
   const current = trace.stages[clock.i] || trace.stages[0];
   const view: View = {
@@ -110,6 +100,7 @@ export function System() {
     blocked: trace.blocked,
     focus,
     stamp,
+    held,
     ...orbit,
     choice,
     phase,
@@ -118,8 +109,26 @@ export function System() {
     size,
   };
   const callbacks = useRef({ view, pick });
+  function cancelCue() {
+    if (pending.current !== undefined) window.clearTimeout(pending.current);
+    pending.current = undefined;
+  }
+  function cue(callback: () => void, delay = 1190) {
+    cancelCue();
+    pending.current = window.setTimeout(() => {
+      pending.current = undefined;
+      callback();
+    }, delay);
+  }
   function act(event: Parameters<typeof advance>[1]) {
-    start(performance.now());
+    cancelCue();
+    const now = performance.now();
+    hold(
+      event === "pause" && clock.running
+        ? Math.max(0, Math.min(1850, now - stamp))
+        : 0,
+    );
+    start(event === "play" ? now - held : now);
     inspect(-1);
     setClock((c) => advance(c, event, n));
   }
@@ -132,14 +141,71 @@ export function System() {
     setFilter(term);
     setOrbit({ zoom: 1, turn: 0, tilt: 0 });
   }
-  function go(dest: Mode) {
+  function playSample() {
+    hold(0);
+    start(performance.now());
+    setClock({ i: 0, running: !reduce });
+    inspect(-1);
+  }
+  function go(dest: Mode, story = false, push = true) {
+    const reading = story && dest !== "core";
+    const hash = locationFor(dest, reading);
+    if (push && location.hash !== hash) history.pushState(null, "", hash);
     setMenu(false);
     setMode(dest);
     setSplit(false);
+    guide(reading);
     act("reset");
     choose(0);
-    if (dest === "query") center("Redis");
-    if (dest === "graph") center("Redis");
+    if (dest === "graph")
+      center(
+        reading
+          ? contextForAward(mode === "vault" ? choice : tourAward)
+          : "Redis",
+      );
+    if (dest === "query")
+      center(reading && mode === "graph" ? filter : "Redis");
+    if (reading) {
+      if (dest === "mail") {
+        setText(samples[1]);
+        remember(true);
+      }
+      if (dest === "property") {
+        setSession(0);
+        setRequest(0);
+        role(false);
+        operation(false);
+      }
+      if (dest === "mail" || dest === "property") {
+        if (!reduce) cue(playSample, 1510);
+      }
+      if (dest === "projects" && !reduce) cue(() => setPhase(1), 1650);
+      if (dest === "vault") {
+        const id = mode === "projects" ? awardForProject(choice) : tourAward;
+        setTourAward(id);
+        choose(id);
+        if (!reduce) cue(() => setPhase(1), 1690);
+      }
+    }
+    if (dest === "core" && mode === "end") setTourAward(0);
+  }
+  function toggleLab() {
+    if (!guided) {
+      go(mode, true);
+      return;
+    }
+    act("pause");
+    guide(false);
+    history.pushState(null, "", locationFor(mode, false));
+  }
+  function step(direction: number) {
+    go(nextMode(mode, direction), home || guided);
+  }
+  function switchExample() {
+    cancelCue();
+    if (property) setRequest(request === 0 ? 1 : 0);
+    else remember(!memory);
+    playSample();
   }
   function jump(s: string) {
     if (s === "Redis" || /email|agent/i.test(s)) {
@@ -184,7 +250,7 @@ export function System() {
   function pick(i: number) {
     if (home) {
       if (!split) setSplit(true);
-      else go(destinations[i]);
+      else go(layers[i].id);
       return;
     }
     if (graph) {
@@ -192,6 +258,7 @@ export function System() {
       center(names[i]);
       return;
     }
+    cancelCue();
     if (mode === "projects") {
       setPhase(choice === 1 ? [0, 1, 3][i] : i);
       return;
@@ -238,38 +305,73 @@ export function System() {
     };
   }, []);
   useEffect(() => {
+    function restore() {
+      const dest = parseLocation(location.hash);
+      go(dest.mode, dest.guided, false);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  });
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (!loaded || initialized.current) return;
+    initialized.current = true;
+    if (location.hash) {
+      const dest = parseLocation(location.hash);
+      go(dest.mode, dest.guided, false);
+    }
+  }, [loaded]);
+  useEffect(() => () => cancelCue(), []);
+  useEffect(() => {
+    if (menu || reduce) {
+      cancelCue();
+      setClock((c) => (c.running ? { ...c, running: false } : c));
+    }
+  }, [menu, reduce]);
+  useEffect(() => {
+    if (inspector.current) inspector.current.scrollTop = 0;
+  }, [mode, guided, choice]);
+  useEffect(() => {
     if (!clock.running) return;
-    const timer = setTimeout(() => {
-      start(performance.now());
-      setClock((c) => advance(c, "tick", n));
-    }, 1850);
+    const timer = setTimeout(
+      () => {
+        start(performance.now());
+        setClock((c) => advance(c, "tick", n));
+      },
+      Math.max(1, 1850 - (performance.now() - stamp)),
+    );
     return () => clearTimeout(timer);
-  }, [clock, n]);
+  }, [clock, n, stamp]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        if (menu) setMenu(false);
-        else go("core");
+        if (menu) {
+          setMenu(false);
+          indexButton.current?.focus();
+        } else go("core");
         return;
       }
-      if (
-        (e.target as HTMLElement)?.matches("input,textarea,button,select,a") ||
-        menu
-      )
+      if ((e.target as HTMLElement)?.matches("input,textarea,select") || menu)
         return;
-      if (e.key === "Enter" && home) setSplit((v) => !v);
-      if (e.key === "ArrowRight") go(modes[(idx + 1) % modes.length]);
-      if (e.key === "ArrowLeft")
-        go(modes[(idx + modes.length - 1) % modes.length]);
+      if (
+        e.key === "Enter" &&
+        home &&
+        !(e.target as HTMLElement).closest("button,a")
+      )
+        setSplit((v) => !v);
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft" && !home) step(-1);
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const label = split ? "Reassemble" : "Explode core";
+  const chapter = chapters[idx];
+  const custom = guided && (lab || mode === "projects" || mode === "vault");
   return (
     <main
       className="system"
       data-view={mode}
+      data-guided={guided}
       data-split={split}
       data-reduce={reduce}
       onWheel={(e) => {
@@ -303,6 +405,7 @@ export function System() {
             Recruiter view <ArrowUpRight />
           </a>
           <button
+            ref={indexButton}
             aria-label={menu ? "Close index" : "Open index"}
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
@@ -311,282 +414,345 @@ export function System() {
           </button>
         </div>
       </div>
-      {home && (
-        <>
-          <div className="axis" />
-          <div className="ticks" />
-          {!split && loaded && (
-            <>
-              <button className="pointer-label left" onClick={() => go("mail")}>
-                <span>01 / AI</span>Email agent <ArrowUpRight />
-              </button>
-              <button
-                className="pointer-label right"
-                onClick={() => setSplit(true)}
-              >
-                <span>06 layers</span>Disassemble <Layers />
-              </button>
-            </>
-          )}
-          {split &&
-            parts.map((part, i) => (
-              <button
-                key={i}
-                className={"part-label " + (i % 2 ? "right" : "left")}
-                data-pin={i}
-                onClick={() => pick(i)}
-              >
-                <span>0{6 - i}</span>
-                {part}
-                <ArrowUpRight />
-              </button>
-            ))}
-          <button className="explode" onClick={() => setSplit(!split)}>
-            <Layers size={18} />
-            {label}
-          </button>
-        </>
-      )}
-      {!home && (
-        <>
-          {(lab || graph) &&
-            names.map((name, i) => (
-              <button
-                className={
-                  "node-label " +
-                  ((graph ? 0 : focus < 0 ? trace.path[clock.i] : focus) === i
-                    ? "active"
-                    : "")
-                }
-                key={i}
-                data-pin={i}
-                onClick={() => pick(i)}
-              >
-                {name}
-              </button>
-            ))}
-          <aside className="inspector">
-            {lab && (
+      <div inert={menu} className="story-body">
+        {home && (
+          <>
+            <div className="axis" />
+            <div className="ticks" />
+            {!split && loaded && (
               <>
-                <small>GydeXP / Local simulation</small>
-                <h2>{property ? "Property platform" : "AI email agent"}</h2>
-                <Tabs
-                  items={["Email agent", "Tenant isolation"]}
-                  selected={+property}
-                  pick={(i) => go(i ? "property" : "mail")}
-                />
-                {property ? (
-                  <div className="tenant-form">
-                    <label>
-                      Signed in at
-                      <select
-                        value={session}
-                        onChange={(e) => {
-                          setSession(+e.target.value);
-                          act("reset");
-                        }}
-                      >
-                        {properties.map((s, i) => (
-                          <option key={s} value={i}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Request for
-                      <select
-                        value={request}
-                        onChange={(e) => {
-                          setRequest(+e.target.value);
-                          act("reset");
-                        }}
-                      >
-                        {properties.map((s, i) => (
-                          <option key={s} value={i}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <Tabs
-                      items={["Guest", "Staff"]}
-                      selected={+staff}
-                      pick={(i) => {
-                        role(!!i);
-                        act("reset");
-                      }}
-                    />
-                    <Tabs
-                      items={["Read booking", "Send reminder"]}
-                      selected={+remind}
-                      pick={(i) => {
-                        operation(!!i);
-                        act("reset");
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <>
-                    <div className="choices">
-                      {["Booking", "Follow-up", "Unclear", "Service"].map(
-                        (s, i) => (
-                          <button
-                            key={i}
-                            aria-pressed={samples[i] === text}
-                            onClick={() => {
-                              setText(samples[i]);
-                              remember(i === 1);
-                              act("reset");
-                            }}
-                          >
-                            {s}
-                          </button>
-                        ),
-                      )}
-                    </div>
-                    <textarea
-                      aria-label="Sample guest email"
-                      rows={2}
-                      maxLength={260}
-                      value={text}
-                      onChange={(e) => {
-                        setText(e.target.value);
-                        act("reset");
-                      }}
-                    />
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={memory}
-                        onChange={() => {
-                          remember(!memory);
-                          act("reset");
-                        }}
-                      />{" "}
-                      Load earlier stay from Redis
-                    </label>
-                  </>
-                )}
-                <div className="readout" aria-live="polite">
-                  <small>
-                    {focus >= 0
-                      ? "Skipped"
-                      : clock.i + 1 + " / " + n + "    " + current.signal}
-                  </small>
-                  <h3>{focus >= 0 ? names[focus] : current.name}</h3>
-                  <p>
-                    {focus >= 0
-                      ? "This request bypasses this module. Select another sample to compare routes."
-                      : current.detail}
-                  </p>
-                </div>
-                <div className="transport">
-                  <button
-                    className="run"
-                    disabled={!property && !text.trim()}
-                    onClick={() => act(clock.running ? "pause" : "play")}
-                  >
-                    {clock.running ? (
-                      <Pause />
-                    ) : clock.i === n - 1 ? (
-                      <RotateCcw />
-                    ) : (
-                      <Play />
-                    )}
-                    {clock.running
-                      ? "Pause"
-                      : clock.i === n - 1
-                        ? "Replay"
-                        : clock.i
-                          ? "Resume"
-                          : "Run trace"}
-                  </button>
-                  <button
-                    aria-label="Previous step"
-                    disabled={!clock.i}
-                    onClick={() => act(clock.i - 1)}
-                  >
-                    <ChevronLeft />
-                  </button>
-                  <button
-                    aria-label="Next step"
-                    disabled={clock.i === n - 1}
-                    onClick={() => act(clock.i + 1)}
-                  >
-                    <ChevronRight />
-                  </button>
-                </div>
-                <p className="note">
-                  {property
-                    ? "Fictional records · Local role checks. No messages are sent."
-                    : "Fictional records · Rules simulate the AI. No email is sent."}
-                </p>
+                <button
+                  className="pointer-label left hook"
+                  onClick={() => go("mail", true)}
+                >
+                  <span>From a hotel guest</span>“Can we keep it <br />
+                  until Friday?”
+                </button>
+                <button
+                  className="pointer-label right explore"
+                  onClick={() => setSplit(true)}
+                >
+                  <span>Explore freely</span>Six layers <Layers />
+                </button>
               </>
             )}
-            {mode === "projects" && (
-              <ProjectPanel
-                {...{ v: view, choose, setPhase, setVariant, setSize }}
-              />
-            )}
-            {mode === "vault" && (
-              <VaultPanel {...{ v: view, choose, setPhase }} />
-            )}
-            {graph && (
-              <KnowledgePanel
-                v={view}
-                center={center}
-                change={(o) => setOrbit({ ...orbit, ...o })}
-                go={go}
-                jump={jump}
-              />
-            )}
-            {mode === "end" && <EndPanel />}
-          </aside>
-        </>
-      )}
-      <div className="chapter">
-        <small>
-          0{idx + 1}{" "}
-          <i
-            style={{
-              background:
-                "linear-gradient(to right,var(--ice) " +
-                ((idx + 1) * 100) / 7 +
-                "%,var(--hair) 0)",
-            }}
-          />{" "}
-          07
-        </small>
-        <h2>{titles[idx]}</h2>
-      </div>
-      <div className="stepper">
-        {home ? (
-          <span>
-            <Move3d /> Drag to rotate
-          </span>
-        ) : (
-          <button onClick={() => go("core")}>
-            <ChevronLeft /> Core
-          </button>
+            {split &&
+              layers
+                .map((part, i) => (
+                  <button
+                    key={part.id}
+                    className={"part-label " + (i % 2 ? "right" : "left")}
+                    data-pin={i}
+                    data-section={part.id}
+                    onClick={() => pick(i)}
+                  >
+                    <span>0{6 - i}</span>
+                    {part.short}
+                    <ArrowUpRight />
+                  </button>
+                ))
+                .reverse()}
+            <div className="launch-actions">
+              {!split && (
+                <button className="begin" onClick={() => go("mail", true)}>
+                  Start the story <ArrowRight />
+                </button>
+              )}
+              <button className="explode" onClick={() => setSplit(!split)}>
+                <Layers />
+                {split ? "Reassemble" : "Explode core"}
+              </button>
+            </div>
+          </>
         )}
-        <button
-          aria-label="Next scene"
-          onClick={() => go(modes[(idx + 1) % modes.length])}
-        >
-          <ArrowRight />
-        </button>
+        {!home && (
+          <>
+            {(lab || graph) &&
+              names.map((name, i) => (
+                <button
+                  className={
+                    "node-label " +
+                    ((graph ? 0 : focus < 0 ? trace.path[clock.i] : focus) === i
+                      ? "active"
+                      : "")
+                  }
+                  key={i}
+                  data-pin={i}
+                  onClick={() => pick(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            <aside
+              className="inspector"
+              ref={inspector}
+              key={mode + String(guided)}
+              aria-label={chapter.title}
+            >
+              {(lab || mode === "projects" || mode === "vault") && (
+                <StoryToggle guided={guided} toggle={toggleLab} />
+              )}
+              {custom && lab && (
+                <MailStory
+                  {...{ trace, v: view, act, memory, change: switchExample }}
+                />
+              )}
+              {custom && mode === "projects" && (
+                <DesignStory
+                  v={view}
+                  setPhase={(i) => {
+                    cancelCue();
+                    setPhase(i);
+                  }}
+                  setVariant={setVariant}
+                />
+              )}
+              {custom && mode === "vault" && (
+                <VaultStory
+                  v={view}
+                  open={() => {
+                    cancelCue();
+                    setPhase(1);
+                  }}
+                />
+              )}
+              {!custom && lab && (
+                <>
+                  <small>GydeXP / Local simulation</small>
+                  <h2>{property ? "Property platform" : "AI email agent"}</h2>
+                  <Tabs
+                    items={["Email agent", "Tenant isolation"]}
+                    selected={+property}
+                    pick={(i) => go(i ? "property" : "mail")}
+                  />
+                  {property ? (
+                    <div className="tenant-form">
+                      <label>
+                        Signed in at
+                        <select
+                          value={session}
+                          onChange={(e) => {
+                            setSession(+e.target.value);
+                            act("reset");
+                          }}
+                        >
+                          {properties.map((s, i) => (
+                            <option key={s} value={i}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Request for
+                        <select
+                          value={request}
+                          onChange={(e) => {
+                            setRequest(+e.target.value);
+                            act("reset");
+                          }}
+                        >
+                          {properties.map((s, i) => (
+                            <option key={s} value={i}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <Tabs
+                        items={["Guest", "Staff"]}
+                        selected={+staff}
+                        pick={(i) => {
+                          role(!!i);
+                          act("reset");
+                        }}
+                      />
+                      <Tabs
+                        items={["Read booking", "Send reminder"]}
+                        selected={+remind}
+                        pick={(i) => {
+                          operation(!!i);
+                          act("reset");
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="choices">
+                        {["Booking", "Follow-up", "Unclear", "Service"].map(
+                          (s, i) => (
+                            <button
+                              key={i}
+                              aria-pressed={samples[i] === text}
+                              onClick={() => {
+                                setText(samples[i]);
+                                remember(i === 1);
+                                act("reset");
+                              }}
+                            >
+                              {s}
+                            </button>
+                          ),
+                        )}
+                      </div>
+                      <textarea
+                        aria-label="Sample guest email"
+                        rows={2}
+                        maxLength={260}
+                        value={text}
+                        onChange={(e) => {
+                          setText(e.target.value);
+                          act("reset");
+                        }}
+                      />
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={memory}
+                          onChange={() => {
+                            remember(!memory);
+                            act("reset");
+                          }}
+                        />{" "}
+                        Load earlier stay from Redis
+                      </label>
+                    </>
+                  )}
+                  <div className="readout" aria-live="polite">
+                    <small>
+                      {focus >= 0
+                        ? "Skipped"
+                        : clock.i + 1 + " / " + n + "    " + current.signal}
+                    </small>
+                    <h3>{focus >= 0 ? names[focus] : current.name}</h3>
+                    <p>
+                      {focus >= 0
+                        ? "This request bypasses this module. Select another sample to compare routes."
+                        : current.detail}
+                    </p>
+                  </div>
+                  <div className="transport">
+                    <button
+                      className="run"
+                      disabled={!property && !text.trim()}
+                      onClick={() => act(clock.running ? "pause" : "play")}
+                    >
+                      {clock.running ? (
+                        <Pause />
+                      ) : clock.i === n - 1 ? (
+                        <RotateCcw />
+                      ) : (
+                        <Play />
+                      )}
+                      {clock.running
+                        ? "Pause"
+                        : clock.i === n - 1
+                          ? "Replay"
+                          : clock.i
+                            ? "Resume"
+                            : "Run trace"}
+                    </button>
+                    <button
+                      aria-label="Previous step"
+                      disabled={!clock.i}
+                      onClick={() => act(clock.i - 1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <button
+                      aria-label="Next step"
+                      disabled={clock.i === n - 1}
+                      onClick={() => act(clock.i + 1)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                  <p className="note">
+                    {property
+                      ? "Fictional records · Local role checks. No messages are sent."
+                      : "Fictional records · Rules simulate the AI. No email is sent."}
+                  </p>
+                </>
+              )}
+              {!custom && mode === "projects" && (
+                <ProjectPanel
+                  {...{ v: view, choose, setPhase, setVariant, setSize }}
+                />
+              )}
+              {!custom && mode === "vault" && (
+                <VaultPanel {...{ v: view, choose, setPhase }} />
+              )}
+              {graph && (
+                <KnowledgePanel
+                  v={view}
+                  guided={guided}
+                  center={center}
+                  change={(o) => setOrbit({ ...orbit, ...o })}
+                  go={(dest) => go(dest, guided)}
+                  jump={jump}
+                />
+              )}
+              {mode === "end" && <EndPanel guided={guided} />}
+            </aside>
+          </>
+        )}
+        <div className="chapter" key={mode} aria-live="polite">
+          <small>
+            {home
+              ? split
+                ? "Select a layer"
+                : "Prologue"
+              : (guided ? "Story" : "Explore") + "  /  0" + idx + " of 07"}
+          </small>
+          <h2>{chapter.title}</h2>
+        </div>
+        {home ? (
+          <div className="stepper">
+            <span>
+              <Move3d />
+              Drag to rotate
+            </span>
+            {split ? (
+              <button
+                aria-label="Start the story"
+                onClick={() => go("mail", true)}
+              >
+                <BookOpen />
+              </button>
+            ) : (
+              <button aria-label="Open chapters" onClick={() => setMenu(true)}>
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+        ) : (
+          <JourneyBar {...{ mode, go, guided, step }} />
+        )}
       </div>
       {menu && (
         <div className="index-menu">
-          <small>System index</small>
-          {modes.map((v, i) => (
-            <button key={v} onClick={() => go(v)}>
-              <span>0{i + 1}</span>
-              {titles[i]}
-              <ArrowUpRight />
+          <div className="index-heading">
+            <small>System index</small>
+            <button onClick={() => go("mail", true)}>
+              <BookOpen />
+              Start the story
             </button>
-          ))}
+          </div>
+          <div className="scene-list">
+            {chapters.map((v, i) => (
+              <button
+                data-chapter={v.id}
+                className={mode === v.id ? "here" : ""}
+                key={v.id}
+                onClick={() => go(v.id)}
+              >
+                <span>0{i}</span>
+                <strong>{v.title}</strong>
+                <em>{v.line}</em>
+                <ArrowUpRight />
+              </button>
+            ))}
+          </div>
           <button onClick={() => setReduce(!reduce)} aria-pressed={reduce}>
             <Activity /> Motion {reduce ? "reduced" : "on"}
           </button>

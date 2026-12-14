@@ -8,6 +8,7 @@ import "./style.css";
 import "./achievements.css";
 import "./hotel-demo.css";
 import "./system/system.css";
+import "./system/story.css";
 const el = document.getElementById("root")!;
 const app = <App path={cleanPath(location.pathname)} />;
 if (el.hasChildNodes()) hydrateRoot(el, app);

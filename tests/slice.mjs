@@ -24,7 +24,7 @@ try {
   await shot("core");
   await p.locator(".explode").click();
   await shot("split");
-  await p.locator('.part-label[data-pin="3"]').click();
+  await p.locator('.part-label[data-section="mail"]').click();
   await shot("trace", "mail");
   await p.getByText("Unclear", { exact: true }).click();
   await p.locator(".node-label").last().click();

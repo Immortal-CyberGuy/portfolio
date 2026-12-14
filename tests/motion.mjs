@@ -28,7 +28,7 @@ try {
   await p.mouse.wheel(0, 300);
   await p.locator(".part-label").first().waitFor();
   await p.waitForTimeout(1700);
-  await p.locator(".part-label[data-pin='3']").click({ force: true });
+  await p.locator(".part-label[data-section='mail']").click({ force: true });
   await p.locator("canvas[data-mode=moving]").waitFor();
   await p.locator("canvas[data-mode=mail]").waitFor();
   await p.locator(".run").click();

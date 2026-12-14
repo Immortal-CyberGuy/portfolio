@@ -272,15 +272,23 @@ export function VaultPanel({
 }
 type GraphProps = {
   v: View;
+  guided: boolean;
   center: (s: string) => void;
   change: (s: Partial<Pick<View, "zoom" | "turn" | "tilt">>) => void;
   go: (mode: Mode) => void;
   jump: (s: string) => void;
 };
-export function KnowledgePanel({ v, center, change, go, jump }: GraphProps) {
+export function KnowledgePanel({
+  v,
+  center,
+  change,
+  go,
+  jump,
+  guided,
+}: GraphProps) {
   const [group, setGroup] = useState(0);
-  const [q, ask] = useState("Where have you used Redis?");
-  const [key, submit] = useState("Redis");
+  const [q, ask] = useState("How have you used " + v.filter + "?");
+  const [key, submit] = useState(v.filter);
   const a = answer(key),
     isQuery = v.mode === "query";
   const record = network.find((n) => n.name === v.filter);
@@ -300,8 +308,10 @@ export function KnowledgePanel({ v, center, change, go, jump }: GraphProps) {
   };
   return isQuery ? (
     <>
-      <small>Profile index / Local search</small>
-      <h2>Investigate</h2>
+      <small>
+        {guided ? "06   /   Local search" : "Profile index / Local search"}
+      </small>
+      <h2>Ask about my work</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -331,9 +341,11 @@ export function KnowledgePanel({ v, center, change, go, jump }: GraphProps) {
       <a className="source" href={a.url}>
         Source <ArrowUpRight />
       </a>
-      <button className="run" onClick={() => jump(a.title)}>
-        Open related scene <ChevronRight />
-      </button>
+      {a.title !== "No matching source" && (
+        <button className="run" onClick={() => jump(a.title)}>
+          Open related scene <ChevronRight />
+        </button>
+      )}
       <p className="note">
         Deterministic search across the résumé, public posts and project
         sources.
@@ -341,8 +353,22 @@ export function KnowledgePanel({ v, center, change, go, jump }: GraphProps) {
     </>
   ) : (
     <>
-      <small>Knowledge graph / Topic focus</small>
+      <small>
+        {guided
+          ? "05    /    Tools behind the work"
+          : "Knowledge graph / Topic focus"}
+      </small>
       <h2>{v.filter}</h2>
+      {guided && (
+        <p className="story-copy">
+          {v.filter === "DevSnap"
+            ? "The panel shows the design. A separate Adobe sandbox reads it. Follow TypeScript to see where I used the same language on the hotel backend."
+            : v.filter === "LegalSetu"
+              ? "LegalSetu also had to connect two people. Follow Redis from its consultation service back to the hotel email agent."
+              : record?.summary ||
+                "Each connection leads to a project or system where I used this tool. Choose a node to follow it."}
+        </p>
+      )}
       <Tabs
         items={["All", "Work", "Technologies & events"]}
         selected={group}
@@ -406,24 +432,32 @@ export function KnowledgePanel({ v, center, change, go, jump }: GraphProps) {
       </div>
       {record && (
         <>
-          <p>{record.summary}</p>
+          {!guided && <p>{record.summary}</p>}
           <a className="source" href={record.url}>
             Evidence <ArrowUpRight />
           </a>
         </>
       )}
-      <button className="run" onClick={() => go("query")}>
-        Search profile <ChevronRight />
-      </button>
+      {!guided && (
+        <button className="run" onClick={() => go("query")}>
+          Search profile <ChevronRight />
+        </button>
+      )}
     </>
   );
 }
-export function EndPanel() {
+export function EndPanel({ guided }: { guided: boolean }) {
   return (
     <>
-      <small>Final transmission</small>
+      <small>{guided ? "07    /    Get in touch" : "Final transmission"}</small>
       <h2>{profile.name}</h2>
       <p>Software engineer · NSUT</p>
+      {guided && (
+        <p className="story-copy ending">
+          A room number in a conversation. A color in a design. I build tools
+          that keep those details intact when work changes hands.
+        </p>
+      )}
       {[
         [profile.github, "GitHub"],
         [profile.linkedin, "Connect on LinkedIn"],

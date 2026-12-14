@@ -10,13 +10,15 @@ Use Node 24 with npm. Run `npm ci` and `npm run dev`. For the pre-rendered versi
 
 ## Navigation
 
-Drag to rotate the machine, use the wheel or **Explode core** to separate the layers and select a layer. The index opens every scene. The left and right arrows change scenes when focus is outside a control. Escape closes the index or returns to the core. Motion can be reduced in the index or through the OS preference.
+Choose **Start the story** to follow a hotel guest’s email through conversation memory and access checks. Then explore how DevSnap preserves design details, see its hackathon result and follow its tools into related work. The chapter markers and arrow keys move through the story. **Open lab** unlocks the full controls for the current example. Both modes support direct links such as `/#story/mail` and `/#explore/projects`, including browser Back and Forward.
+
+Drag to rotate the machine, use the wheel or **Explode core** to separate the layers and select a layer. The index opens every scene. Escape closes the index or returns to the core. Motion can be reduced in the index or through the OS preference.
 
 1. **Intelligence Core** uses six rotating assemblies, a programmable optical surface and a custom studio reflection map.
 2. **System Architect** runs two local GydeXP examples. Try the follow-up with and without saved context. Then switch the requested property without changing the signed-in property. Select any named module to examine its state.
 3. **Project Engine** demonstrates a design export, a bilingual field review and separate lesson playback and completion states.
-4. **Knowledge Graph** shows direct and second-degree relationships. Select a topic or an edge label, drag to orbit and use the zoom controls.
-5. **Achievement Vault** opens six mechanical exhibits and links their evidence.
+4. **Achievement Vault** opens six mechanical exhibits and links their evidence.
+5. **Knowledge Graph** shows direct and second-degree relationships. Select a topic or an edge label, drag to orbit and use the zoom controls.
 6. **Intelligence Interface** uses deterministic local matching. Search for Redis and open the related scene.
 7. **Final Transmission** assembles the SG mark and links to professional channels.
 
@@ -39,4 +41,4 @@ Drag to rotate the machine, use the wheel or **Explode core** to separate the la
 
 ## Deployment
 
-Use the preview environment for review. Production was preserved at `bfcf4ba` on `backup/immortal-realm-production`. Vercel builds the static site into `dist`. Set `SITE_URL` for a custom canonical domain.
+Use the preview environment for review. The release before the guided story is preserved at `32dde5b` on `backup/immortal-system-live`. The earlier Realm version is archived at `bfcf4ba` on `backup/immortal-realm-production`. Vercel builds the static site into `dist`. Set `SITE_URL` for a custom canonical domain.

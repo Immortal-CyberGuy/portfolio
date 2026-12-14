@@ -233,18 +233,58 @@ export function board(
   const activeLight = new T.PointLight(0x29deff, 2.4, 2.25);
   cradle.add(activeLight);
   const dot = mesh(cradle, new T.SphereGeometry(0.06, 12, 10), m.white);
+  const trail = new T.InstancedMesh(
+    new T.SphereGeometry(0.047, 8, 6),
+    m.cyan,
+    11,
+  );
+  trail.frustumCulled = false;
+  cradle.add(trail);
+  const bead = new T.Object3D();
+  const waveMat = new T.MeshBasicMaterial({
+    color: 0x5df9ff,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    side: T.DoubleSide,
+  });
+  const wave = mesh(cradle, new T.RingGeometry(0.69, 0.72, 64), waveMat);
+  const pointer = group(cradle);
+  for (let j = 0; j < 4; j++) {
+    const angle = (j * Math.PI) / 2;
+    arc(pointer, m.cyan, 0.76, 0.79, 0, 0.022, angle + 0.19, 0.32);
+  }
+  batch(pointer);
+  let age = 0,
+    prior = -1;
   function update(
     path: number[],
     index: number,
     progress: number,
     blocked: boolean,
     focus: number,
+    arrival: number,
+    dt: number,
+    reduced: boolean,
+    time: number,
   ) {
     const active = path[index],
       next = path[index + 1];
+    const selected = focus >= 0 ? focus : active;
+    const denied = blocked && selected === path.at(-1);
+    const tint = denied ? 0xffb646 : 0x4ce5ff;
+    age = selected !== prior ? 0 : age + dt;
+    prior = selected;
     nodes.forEach((n, i) => {
-      const on = i === active || i === focus;
-      n.position.z = on ? 0.224 : 0;
+      const on = i === selected;
+      const rise = Math.min(1, Math.max(0, (arrival - i * 0.047) * 2.1));
+      const grounded = rise * rise * (3 - 2 * rise);
+      n.position.z +=
+        ((on ? 0.24 : 0) - n.position.z) *
+        (reduced ? 1 : 1 - Math.exp(-dt * 11));
+      if (grounded < 1) n.position.z = (1 - grounded) * 1.45;
+      n.scale.z = 0.18 + 0.82 * grounded;
+      n.rotation.z = (1 - grounded) * 0.37 * (i % 2 ? -1 : 1);
       lamps[i].material = on
         ? blocked && i === path.at(-1)
           ? m.gold
@@ -253,14 +293,26 @@ export function board(
           ? m.blue
           : m.steel;
     });
-    beacon.position.copy(positions[active]);
+    beacon.position.copy(positions[selected]);
     beacon.position.z = 0.83;
     activeLight.position.copy(beacon.position);
     activeLight.position.z = 1.3;
-    beacon.material.opacity = 0.51;
-    beacon.material.color.set(
-      blocked && index === path.length - 1 ? 0xffb646 : 0x23dbff,
-    );
+    activeLight.color.set(tint);
+    beacon.material.opacity = 0.42 + Math.max(0, 0.41 - age * 0.5);
+    beacon.material.color.set(tint);
+    pointer.position.copy(positions[selected]);
+    pointer.position.z = 0.42;
+    pointer.rotation.z = time * 0.71;
+    pointer.visible = arrival > 0.85;
+    for (const child of pointer.children)
+      if (child instanceof T.Mesh) child.material = denied ? m.gold : m.cyan;
+    wave.visible = !reduced && age < 1 && arrival > 0.63;
+    wave.position.copy(positions[selected]);
+    wave.position.z = 0.43;
+    waveMat.color.set(tint);
+    waveMat.opacity = 0.84 * Math.max(0, 1 - age) ** 2;
+    wave.scale.setScalar(0.94 + 1.59 * Math.min(1, age));
+    trail.visible = false;
     dot.visible = pulse.visible = false;
     for (const l of lines) {
       const current = l.a === active && l.b === next;
@@ -271,8 +323,21 @@ export function board(
           : m.steel;
       if (current && progress > 0) {
         dot.visible = pulse.visible = true;
-        dot.position.copy(l.spline.getPointAt(progress));
-        dot.position.z += 0.17 + Math.sin(Math.PI * progress) * 0.144;
+        const travel = Math.max(0, Math.min(1, (progress - 0.16) * 1.32));
+        trail.visible = travel > 0 && travel < 1;
+        for (let k = 0; k <= 11; k++) {
+          const step = Math.max(0, travel - k * 0.013);
+          const a = step * step * (3 - 2 * step);
+          l.spline.getPointAt(a, bead.position);
+          bead.position.z += 0.57 + 0.14 * Math.sin(a * Math.PI);
+          if (!k) dot.position.copy(bead.position);
+          else {
+            bead.scale.setScalar((12 - k) / 11);
+            bead.updateMatrix();
+            trail.setMatrixAt(k - 1, bead.matrix);
+          }
+        }
+        trail.instanceMatrix.needsUpdate = true;
         pulse.position.copy(dot.position);
       }
     }

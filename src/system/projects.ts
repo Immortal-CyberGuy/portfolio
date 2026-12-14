@@ -221,6 +221,7 @@ export function projects(parent: T.Group, m: Metals) {
     }),
   );
   let last = "";
+  let separationProgress = 0;
   function update(v: View, t: number, dt: number, drag: number, tilt: number) {
     const id = v.choice,
       phase = v.phase,
@@ -248,6 +249,12 @@ export function projects(parent: T.Group, m: Metals) {
     }
     const active = id ? (phase === 0 ? 0 : phase <= 2 ? 1 : 2) : phase;
     const list = trays[id];
+    separationProgress = v.reduce
+      ? +!!phase
+      : Math.max(
+          0,
+          Math.min(1, separationProgress + (phase ? 1 : -1) * dt * 1.22),
+        );
     list.forEach(({ tray, map, face }, i) => {
       if (changed !== last) {
         const c = (map.image as HTMLCanvasElement).getContext("2d")!;
@@ -258,7 +265,12 @@ export function projects(parent: T.Group, m: Metals) {
       }
       const separation = id ? 1.69 : 0.655;
       const distance = i - (id ? 1 : 2.5);
-      const x = !phase ? 0 : distance * separation;
+      const u = Math.min(
+        1,
+        Math.max(0, (separationProgress - i * 0.051) / 0.745),
+      );
+      const fan = u * u * (3 - 2 * u);
+      const x = fan * distance * separation;
       const y =
         (!id && phase ? distance * 0.49 - 0.22 : 0) +
         (i === active && phase ? 0.26 : 0);
@@ -269,7 +281,9 @@ export function projects(parent: T.Group, m: Metals) {
         : i * (id ? -0.076 : 0.019);
       tray.position.lerp(new T.Vector3(x, y, z), ease);
       tray.visible = !!id || i !== 5 || phase === 5;
-      tray.rotation.y = (phase ? 0.2 : 0) + (id ? -distance * 0.16 : 0);
+      tray.rotation.y =
+        fan * (0.2 + (id ? -distance * 0.16 : 0)) +
+        Math.sin(u * Math.PI) * distance * 0.16;
       face.material.opacity = phase && i !== active ? (id ? 0.74 : 0.59) : 1;
       face.renderOrder = i === active && phase ? 10 : i;
     });

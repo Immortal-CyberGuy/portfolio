@@ -35,7 +35,7 @@ try {
   await p.locator("canvas[data-mode=core]").waitFor();
   await p.mouse.click(610, 380);
   await p.locator(".part-label").first().waitFor();
-  await p.locator('.part-label[data-pin="2"]').click();
+  await p.locator('.part-label[data-section="property"]').click();
   await p.getByLabel("Request for").selectOption("1");
   await p.locator('[data-pin="4"]').click();
   assert.match(await p.locator(".readout").innerText(), /Property mismatch/i);
@@ -98,7 +98,7 @@ try {
   await click("DSA");
   await click("Open vault");
   await shot("dsa-mobile");
-  await scene("System Architect", "mail");
+  await scene("AI Email Agent", "mail");
   await shot("mail-mobile");
   const { violations } = await new AxeBuilder({ page: p })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

@@ -1,6 +1,8 @@
 import * as T from "three";
 import { core } from "./core";
 import { board } from "./board";
+import { transmission } from "./flight";
+import { modes } from "./chapters";
 import { projects } from "./projects";
 import { graph, vault, insignia } from "./exhibits";
 import { group, materials, studio, glowMap, vec } from "./metal";
@@ -23,6 +25,7 @@ export type View = {
   blocked: boolean;
   focus: number;
   stamp: number;
+  held: number;
   zoom: number;
   turn: number;
   tilt: number;
@@ -69,6 +72,11 @@ export function install(
     lab = station(11, 1, -16);
   const machine = core(base, m, glow),
     email = board(lab, m, glow);
+  const flight = transmission(scene, m, glow);
+  let framing = 0,
+    arrival = 1,
+    unfold = 0,
+    entrance = 0;
   if (fast) scene.add(new T.HemisphereLight(0xf6fcff, 0xbfcfda, 2.2));
   const stations: Record<Mode, T.Group> = {
     core: base,
@@ -192,7 +200,10 @@ export function install(
   function refresh(v: View) {
     if (view.mode !== v.mode) {
       previous = view.mode;
+      shell.dataset.travel = String(!v.reduce);
       transition = 0;
+      arrival = 0;
+      framing = 0;
       start.copy(camera.position);
       fromLook.copy(look);
       drag = 0;
@@ -220,7 +231,7 @@ export function install(
     if (document.hidden || !w || !h) return;
     if (view.reduce && !dirty && transition === 1) return;
     const seconds = last ? (now - last) * 0.001 : 0.016;
-    const dt = Math.min(0.34, seconds);
+    const dt = Math.max(0, Math.min(0.3, seconds));
     last = now;
     if (!view.reduce) t += dt;
     x += (tx - x) * 0.055;
@@ -229,12 +240,17 @@ export function install(
       mode = view.mode,
       home = mode === "core";
     const split = +view.split;
-    explode = view.reduce
+    unfold = view.reduce
       ? split
-      : explode + (split - explode) * (1 - Math.exp(-dt * 5.3));
-    if (Math.abs(split - explode) < 0.002) explode = split;
-    transition = view.reduce ? 1 : Math.min(1, transition + dt / 0.99);
+      : clamp(unfold + ((split ? 1 : -1) * dt) / 1.08);
+    explode = smooth(unfold);
+    entrance = view.reduce ? 1 : Math.min(1, entrance + dt / 1.32);
+    transition = view.reduce ? 1 : Math.min(1, transition + dt / 1.23);
     const q = smooth(transition);
+    if (q > 0.975 && shell.dataset.travel === "true")
+      shell.dataset.travel = "false";
+    if (view.reduce) arrival = 1;
+    else if (transition > 0.65) arrival = Math.min(1, arrival + dt / 1.04);
     const root = target(mode);
     for (const g of scene.children)
       if (g instanceof T.Group)
@@ -246,6 +262,8 @@ export function install(
         view.reduce ? 0 : x,
         view.reduce ? 0 : y,
         drag * (1 - explode),
+        smooth(entrance),
+        hover,
       );
     let span = home
       ? Math.max(
@@ -253,8 +271,8 @@ export function install(
           (mobile ? 4.98 + 2.21 * explode : 5.9) / camera.aspect,
         )
       : Math.max(mobile ? 15.1 : 9.16, (mobile ? 8.96 : 13.2) / camera.aspect);
-    const shiftX = home || mobile ? 0 : -0.144,
-      shiftY = home ? -0.016 : mobile ? -0.183 : -0.028;
+    const shiftX = home || mobile ? 0 : -0.158,
+      shiftY = home ? -0.016 : mobile ? -0.207 : -0.013;
     targets = machine.layers;
     if (mode === "mail" || mode === "property") {
       const model =
@@ -263,9 +281,17 @@ export function install(
       model.update(
         view.path,
         view.i,
-        view.running && !view.reduce ? clamp((now - view.stamp) / period) : 0,
+        view.reduce
+          ? 0
+          : view.running
+            ? clamp((now - view.stamp) / period)
+            : view.held / period,
         view.blocked,
         view.focus,
+        arrival,
+        dt,
+        view.reduce,
+        t,
       );
     } else if (mode === "projects") {
       targets = (exhibit ??= projects(root, m)).update(
@@ -297,6 +323,15 @@ export function install(
         transition < 1,
       );
     }
+    if (!home) {
+      if (mobile) span *= 1.08;
+      if (!mobile && camera.aspect < 1.36) span *= 1.09;
+      framing =
+        view.reduce || !framing
+          ? span
+          : framing + (span - framing) * (1 - Math.exp(-dt * 7));
+      span = framing;
+    }
     origin.copy(root.position);
     const dist = span / (2 * Math.tan((17 * Math.PI) / 180));
     origin.x -= shiftX * span * camera.aspect;
@@ -305,10 +340,22 @@ export function install(
     to.z += dist;
     look.lerpVectors(fromLook, origin, q);
     camera.position.lerpVectors(start, to, q);
-    camera.position.z -= Math.sin(q * Math.PI) * Math.min(5, dist * 0.43);
-    camera.position.y += Math.sin(q * Math.PI) * 2.3;
+    const direction = modes.indexOf(mode) >= modes.indexOf(previous) ? 1 : -1;
+    const bow = Math.sin(q * Math.PI);
+    camera.position.z -= bow * Math.min(3.5, dist * 0.31);
+    camera.position.y += bow * 1.9;
+    camera.position.x += direction * Math.sin(q * Math.PI * 2) * 1.28;
+    look.y += direction * Math.sin(q * Math.PI * 2) * 0.76;
     camera.lookAt(look);
+    camera.rotateZ(direction * bow * 0.095);
     camera.updateMatrixWorld();
+    flight.update(
+      target(previous).position,
+      root.position,
+      q,
+      camera,
+      direction,
+    );
     renderer.render(scene, camera);
     if (dirty && pointer.x <= 1 && pointer.y <= 1) {
       hover = hit();
@@ -349,9 +396,10 @@ export function install(
       el.style.top = py + "px";
       el.style.visibility =
         q < 0.94 ||
+        (home && view.split && unfold < 0.48) ||
         projected.z > 1 ||
         projected.z < -1 ||
-        (!home && mobile && projected.y < -0.11)
+        (!home && mobile && projected.y < -0.02)
           ? "hidden"
           : "visible";
       el.classList.toggle("aim", i === hover);

@@ -62,6 +62,14 @@ export function graph(root: T.Group, m: Metals, glow: T.Texture) {
   });
   rig.add(...lines);
   const temp = new T.Object3D();
+  const signals = new T.InstancedMesh(
+    new T.IcosahedronGeometry(0.055, 0),
+    m.cyan,
+    anchors.length,
+  );
+  signals.frustumCulled = false;
+  rig.add(signals);
+  let birth = 0;
   // Second-degree relationships use one instanced draw and one line buffer.
   const outer = new T.InstancedMesh(
     new T.OctahedronGeometry(0.075),
@@ -87,6 +95,7 @@ export function graph(root: T.Group, m: Metals, glow: T.Texture) {
   function update(v: View, t: number, drag: number, tilt: number, dt: number) {
     if (last !== v.filter) {
       last = v.filter;
+      birth = t;
       names = neighborhood(last);
       neighbors = names.map((name) =>
         neighborhood(name).filter((s) => !names.includes(s)),
@@ -124,6 +133,13 @@ export function graph(root: T.Group, m: Metals, glow: T.Texture) {
       temp.updateMatrix();
       nodes.setMatrixAt(i, temp.matrix);
       if (i) {
+        const age = (t - birth) * 0.62 - (i - 1) * 0.065;
+        const beat = age <= 0 ? 0 : age % 1;
+        const distance = beat * beat * (3 - 2 * beat);
+        temp.position.copy(a.position).multiplyScalar(distance);
+        temp.scale.setScalar(Math.sin(beat * Math.PI) * 1.24);
+        temp.updateMatrix();
+        signals.setMatrixAt(i - 1, temp.matrix);
         neighbors[i].forEach((_, j, arr) => {
           if (total >= 100) return;
           const theta = (tau * j) / arr.length + 0.45;
@@ -156,6 +172,9 @@ export function graph(root: T.Group, m: Metals, glow: T.Texture) {
       }
     }
     nodes.instanceMatrix.needsUpdate = true;
+    signals.count = count;
+    signals.instanceMatrix.needsUpdate = true;
+    signals.visible = !v.reduce;
     nodes.frustumCulled = false;
     outer.count = total;
     outer.instanceMatrix.needsUpdate = true;
@@ -316,26 +335,33 @@ export function vault(root: T.Group, m: Metals, glow: T.Texture) {
     );
     return medal;
   });
-  flare(safe, glow, 4.8, 0xffae3c, 0, 0, 0.04, 0.33);
+  const interior = flare(safe, glow, 4.8, 0xffae3c, 0, 0, 0.04, 0.33);
+  let lock = 0;
   function update(v: View, t: number, dt: number, drag: number) {
     const open = +!!v.phase;
+    lock = v.reduce
+      ? open
+      : Math.max(0, Math.min(1, lock + (open ? 1 : -1) * dt * 0.91));
+    const twist = Math.min(1, lock * 3);
+    const spread = Math.max(0, (lock - 0.23) / 0.77);
+    const slide = spread * spread * (3 - 2 * spread);
+    interior.material.opacity = 0.33 + 0.47 * Math.sin(slide * Math.PI);
     safe.rotation.set(-0.15, 0.26 + drag, 0.014);
     shutters.forEach((gate, i) => {
       const a = (i * tau) / 6,
         goal = vec(
-          2.95 * Math.cos(a) * open,
-          2.95 * Math.sin(a) * open,
-          -1.75 * open,
+          2.81 * Math.cos(a) * slide,
+          2.81 * Math.sin(a) * slide,
+          -1.75 * slide,
         );
-      gate.position.lerp(goal, v.reduce ? 1 : 1 - Math.exp(-dt * 5));
-      gate.rotation.z = a + gate.position.z * 0.44;
+      gate.position.copy(goal);
+      gate.rotation.z =
+        a + gate.position.z * 0.44 - 0.17 * Math.sin(twist * Math.PI);
     });
     pieces.forEach((p, i) => {
       p.visible = i === v.choice;
-      p.position.z +=
-        ((open ? 1.3 : 0) - p.position.z) *
-        (v.reduce ? 1 : 1 - Math.exp(-dt * 4.5));
-      p.rotation.z = Math.sin(t * 0.38) * 0.098;
+      p.position.z = 1.3 * slide * slide;
+      p.rotation.z = Math.sin(t * 0.38) * 0.098 - (1 - slide) * 0.88;
     });
     return [...shutters, pieces[v.choice]];
   }
@@ -395,7 +421,7 @@ export function insignia(root: T.Group, m: Metals, glow: T.Texture) {
   radial(ring, m.steel, 180, 3.31, -0.42, 0.087, 0.015, 0.04);
   batch(ring);
   flare(rig, glow, 6.9, 0x13caff, 0, 0, -0.2, 0.45);
-  let spread = 1;
+  let joined = 0;
   return (
     t: number,
     dt: number,
@@ -403,14 +429,17 @@ export function insignia(root: T.Group, m: Metals, glow: T.Texture) {
     drag: number,
     entering: boolean,
   ) => {
-    spread = entering ? 1 : reduced ? 0 : spread * Math.exp(-dt * 3.6);
+    joined = entering ? 0 : reduced ? 1 : Math.min(1, joined + dt * 0.84);
     blades.forEach((b, i) => {
+      const u = Math.min(1, Math.max(0, (joined - (i % 3) * 0.112) / 0.776));
+      const spread = 1 - u * u * (3 - 2 * u);
       b.position.set(
         Math.cos((i * tau) / 6) * spread * 4,
         Math.sin((i * tau) / 6) * spread * 4,
         spread * i * 0.56,
       );
       b.rotation.z = spread * (i % 2 ? 2 : -2);
+      b.rotation.x = Math.sin(u * Math.PI) * (i % 2 ? 0.58 : -0.58);
     });
     rig.rotation.y = 0.18 + drag + 0.16 * Math.sin(t * 0.58);
     ring.rotation.z = t * 0.095;

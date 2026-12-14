@@ -82,7 +82,7 @@ try {
   await go("");
   await opening();
   await page.locator(".explode").click();
-  await page.locator('.part-label[data-pin="5"]').click();
+  await page.locator('.part-label[data-section="projects"]').click();
   await page.getByRole("button", { name: "LegalSetu", exact: true }).click();
   await page.locator("canvas[data-mode=projects]").waitFor();
   await page.screenshot({ path: dir + "/system-legalsetu.png" });

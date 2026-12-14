@@ -3,6 +3,28 @@ import assert from "node:assert/strict";
 import { mailTrace, samples, advance } from "../src/system/trace";
 import { propertyTrace } from "../src/system/trace";
 import { neighborhood, answer } from "../src/system/data";
+import {
+  layers,
+  locationFor,
+  modes,
+  nextMode,
+  parseLocation,
+} from "../src/system/chapters";
+
+test("Exploded layers, story steps and shareable routes stay in sync", () => {
+  assert.deepEqual(layers.map(({ id }) => id).reverse(), modes.slice(1, -1));
+  for (const mode of modes) {
+    assert.equal(nextMode(nextMode(mode), -1), mode);
+    for (const guided of [true, false]) {
+      assert.deepEqual(parseLocation(locationFor(mode, guided)), {
+        mode,
+        guided: mode !== "core" && guided,
+      });
+    }
+  }
+  assert.equal(parseLocation("#story/missing").mode, "core");
+});
+
 test("All denied requests stop before the tenant database and publisher", () => {
   for (const a of [0, 1])
     for (const b of [0, 1])

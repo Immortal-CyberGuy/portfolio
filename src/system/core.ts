@@ -318,21 +318,44 @@ export function core(parent: T.Group, m: Metals, glow: T.Texture) {
     arc(spin, m.edge, 1.74, 1.77, 0.1, 0.027, (i * tau) / 3 + 0.416, 0.172);
   }
   batch(spin);
-  function update(time: number, e: number, x: number, y: number, drag: number) {
+  function update(
+    time: number,
+    e: number,
+    x: number,
+    y: number,
+    drag: number,
+    entrance: number,
+    hover: number,
+  ) {
     main.rotation.set(
       -0.27 - 1.01 * e + y * 0.15,
       0.56 - 0.42 * e + x * 0.24 + drag,
       0.17 + 0.04 * e,
     );
     for (let i = 0; i < 6; i++) {
-      layers[i].position.z = (i - 2.5) * (0.414 + 1.03 * e);
+      const offset = i - 2.5;
+      const delay = 0.085 * (2.5 - Math.abs(offset));
+      const progress = Math.max(0, Math.min(1, (e - delay) / (1 - delay)));
+      const release = progress * progress * (3 - 2 * progress);
+      const lock = Math.sin(progress * Math.PI);
+      layers[i].position.z =
+        offset * (0.414 + 1.03 * release + (1 - entrance) * 0.51);
+      layers[i].position.x = lock * (i % 2 ? 1 : -1) * 0.17;
+      layers[i].scale.setScalar(
+        1 + (hover === i ? 0.03 : 0) * e + 0.025 * lock,
+      );
       layers[i].rotation.z =
-        speeds[i] * time + i * 0.51 + e * (i % 2 ? 0.62 : -0.74);
+        speeds[i] * time +
+        i * 0.51 +
+        (release + 0.36 * lock + 1.4 * (1 - entrance)) * (i % 2 ? 0.62 : -0.74);
     }
     spin.rotation.z = time * 0.56;
     field.rotation.set(0.27 * time, 0.52 * time, 0.13 * time);
     plasma.uniforms.time.value = time;
-    halo.material.opacity = 0.39 + Math.cos(time * 1.67) * 0.048;
+    const surge = Math.sin(Math.PI * e) + Math.sin(Math.PI * entrance);
+    halo.material.opacity = 0.39 + Math.cos(time * 1.67) * 0.048 + 0.22 * surge;
+    coreLight.intensity = 5 + 2 * surge;
+    ray.scale.x = 4.1 + 2.1 * surge;
   }
   return { layers, update };
 }
