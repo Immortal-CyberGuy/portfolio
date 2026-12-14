@@ -12,7 +12,7 @@ const errors = [],
   results = [];
 await mkdir(dir, { recursive: true });
 try {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   page.setDefaultTimeout(45000);
   page.on("pageerror", (e) => errors.push(e.message));
@@ -25,14 +25,9 @@ try {
     await page.evaluate(() => document.fonts.ready);
   }
   async function opening() {
-    const stage = page.locator(".realm.start");
-    await stage.locator("canvas[data-ready]").waitFor();
-    await stage.locator("button.enter").waitFor();
-    await stage.locator(".prologue").evaluate(async (el) => {
-      await Promise.all(
-        el.getAnimations().map((animation) => animation.finished),
-      );
-    });
+    const stage = page.locator(".system");
+    await stage.locator("canvas[data-mode=core]").waitFor();
+    await stage.locator("button.explode").waitFor();
   }
   async function audit(name) {
     const { violations } = await new AxeBuilder({ page })
@@ -86,18 +81,13 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await go("");
   await opening();
-  await page.locator(".realm.start button.enter").click();
-  const inside = page.locator(".realm.inside");
-  await inside.waitFor();
-  await page.locator('[data-room="forge"]').waitFor();
-  await inside.locator("button.next-item").click();
-  await inside.locator("button.inspect").click();
-  const caseLink = inside.locator('.inscription a[href="/work/legalsetu"]');
-  await caseLink.waitFor();
-  await page.screenshot({ path: dir + "/forge-legalsetu.png" });
-  await audit("forge");
-  await caseLink.click();
-  await page.waitForURL("**/work/legalsetu");
+  await page.locator(".explode").click();
+  await page.locator('.part-label[data-pin="5"]').click();
+  await page.getByRole("button", { name: "LegalSetu", exact: true }).click();
+  await page.locator("canvas[data-mode=projects]").waitFor();
+  await page.screenshot({ path: dir + "/system-legalsetu.png" });
+  await audit("projects");
+  await go("work/legalsetu");
   await page.locator("#demo").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Term", exact: true }).click();
   await page.getByText("हिन्दी").click();
@@ -157,7 +147,7 @@ try {
   await page.getByLabel("Open menu").waitFor();
   await page.locator('a.mode[href="/"]').click();
   await opening();
-  await page.locator('.realm.start .recruit[href="/recruiter"]').click();
+  await page.locator('.topline a[href="/recruiter"]').click();
   await page.waitForURL("**/recruiter");
   const noscript = await browser.newPage({
     javaScriptEnabled: false,
@@ -173,7 +163,8 @@ try {
   ]) {
     await noscript.goto(root + path);
     await noscript.locator("h1").waitFor();
-    if (!path) await noscript.locator('.recruit[href="/recruiter"]').waitFor();
+    if (!path)
+      await noscript.locator('.topline a[href="/recruiter"]').waitFor();
     assert.equal(
       await noscript.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mailTrace, samples, advance } from "../src/system/trace";
+import { propertyTrace } from "../src/system/trace";
+import { neighborhood, answer } from "../src/system/data";
+test("All denied requests stop before the tenant database and publisher", () => {
+  for (const a of [0, 1])
+    for (const b of [0, 1])
+      for (const staff of [true, false])
+        for (const remind of [true, false]) {
+          const result = propertyTrace(a, b, staff, remind);
+          assert.equal(result.blocked, a !== b || (!staff && remind));
+          if (result.blocked) {
+            assert.deepEqual(result.path.slice(1), [2, 4]);
+            assert.doesNotMatch(JSON.stringify(result), /HH-018|LH-051/);
+          } else
+            assert.deepEqual(result.path.slice(-3), b ? [5, 8, 7] : [3, 6, 7]);
+        }
+});
+test("Redis connects two systems and has a pinned source", () => {
+  assert.deepEqual(neighborhood("Redis"), [
+    "Redis",
+    "Email agent",
+    "LegalSetu",
+  ]);
+  assert.match(answer("Explain Redis").url, /advoTalkRedis/);
+});
+test("Reservation, service, new and remembered threads follow different paths", () => {
+  const booking = mailTrace(samples[0], false);
+  assert.deepEqual(booking.path, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.match(booking.stages.at(-1)!.detail, /2 night/);
+  assert.equal(mailTrace(samples[1], true).blocked, false);
+  assert.equal(mailTrace(samples[1], false).blocked, true);
+  assert.equal(mailTrace(samples[2], true).path.at(-1), 9);
+  assert.deepEqual(mailTrace(samples[3], false).path, [0, 1, 2, 3, 6, 7, 8]);
+  assert.equal(mailTrace("Cancel my room", true).blocked, true);
+  assert.equal(mailTrace("Room for 8 nights from 12 May", false).blocked, true);
+});
+test("Pause, seek, stop, replay", () => {
+  const end = advance({ i: 7, running: true }, "tick", 9);
+  assert.deepEqual(end, { i: 8, running: false });
+  const start = advance(end, "play", 9);
+  assert.equal(start.i, 0);
+  assert.equal(advance(start, 9, 9).i, 8);
+  assert.equal(advance(advance(start, "pause", 9), "tick", 9).i, 0);
+});

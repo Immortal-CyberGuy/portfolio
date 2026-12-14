@@ -2,12 +2,11 @@
 
 | Item | Origin and use |
 | --- | --- |
-| Obsidian monument, gold inlays, ruins, artifacts, chambers, portals and stars | Original procedural geometry, textures and GLSL in `src/realm`. The sculptures represent projects and achievements. |
-| Atmospheric sky textures | Two original images created with the built-in ImageGen tool and encoded as WebP. [Generation prompts and files](SKY-ART.md). |
-| Sound | Original Web Audio oscillators, filtered noise, envelopes and procedural reverb in `src/realm/sound.ts`. |
-| Crest and social preview | Original SVG and an opening-scene browser capture from `scripts/assets.mjs`. |
+| Computational hardware, project exhibits, graph, vault and final insignia | Original Three.js meshes, procedural texture maps and shaders in `src/system`. An original ImageGen concept informed the metal finish and aperture. The runtime renders the model independently. |
+| Earlier Realm | The earlier skies, music and geometry remain in the repository for reference. They do not load in the System experience. |
+| SG favicon and social preview | Original SVG and an opening-scene browser capture from `scripts/assets.mjs`. |
 | Professional diagrams | Three.js geometry and generated textures in `src/scene.ts` and locally rendered stills in `public/scene-*.webp`. Demo documents and booking examples are fictional. |
-| Icons and fonts | Lucide icons. Cinzel, Cormorant Garamond, Inter, Inter Tight and IBM Plex Mono served locally. The Hindi example uses system fallback fonts. |
+| Icons and fonts | Lucide icons. Inter, Inter Tight and IBM Plex Mono served locally. The Hindi example uses system fallback fonts. |
 | Public résumé | Rewritten from the supplied résumé with public professional links only. |
 
 ## Content
@@ -21,3 +20,15 @@
 - Repository descriptions and implementation examples come from [PatchWitness](https://github.com/Immortal-CyberGuy/patchwitness-coding-task-factory), [StayWild](https://github.com/Immortal-CyberGuy/StayWild), [SmartDialer](https://github.com/Immortal-CyberGuy/tech_todo) and [TarkSkript](https://github.com/Immortal-CyberGuy/TarkSkript). These links describe source repositories. No production usage or employment claim is implied.
 
 [Third-party notices](public/third-party-notices.txt) cover React, React DOM, Scheduler, Three.js, Lucide and the fonts. Retain the notices with the build.
+
+## System references
+
+- DevSnap's public team submission identifies the panel and document sandbox, design property extraction and export formats. The public repository listing did not show a DevSnap source repository. The Signal poster, waveform and CSS are original examples.
+- The later LegalSetu project documents the [sample rental notice](https://github.com/Immortal-CyberGuy/LEGALETU/blob/35cec8625859e437950ab8c5760626533e33f1d9/README.md), [form writer](https://github.com/Immortal-CyberGuy/LEGALETU/blob/35cec8625859e437950ab8c5760626533e33f1d9/server/src/services/formFillingService.js) and [Redis service](https://github.com/Immortal-CyberGuy/LEGALETU/blob/35cec8625859e437950ab8c5760626533e33f1d9/server/src/services/advoTalkRedis.js). The 14-day variant is invented test data. The exhibit combines separate features into a local illustration. No authentic screenshot was identified in the inspected LegalSetu tree.
+- HunarSetu's [paper dart walkthrough](https://github.com/Immortal-CyberGuy/HunarSetu/blob/94011db77e5960cd90190b7917fb0901eefc4fae/README.md) inspired a short folding exercise. The original application has persistent attempts. This local exhibit tracks progress while open.
+- The résumé supplies the self-reported problem count. LinkedIn activity access was partial. Previously verified public posts and team photographs were retained.
+- The internship models use fictional data, example policies and deterministic rules. The visual placements and sample payloads illustrate the concepts without disclosing employer data or deployment details.
+
+## Interaction studies
+
+[Lusion](https://lusion.co/projects/porsche_dream_machine/), [Bruno Simon](https://www.bruno-simon.com/), [NASA Eyes](https://eyes.nasa.gov/) and [Apple's Mac Pro introduction](https://www.apple.com/newsroom/2019/06/apple-unveils-powerful-all-new-mac-pro-and-groundbreaking-pro-display-xdr/) informed the study of camera navigation, product lighting and the separation between enclosure and internals. The design uses original geometry.

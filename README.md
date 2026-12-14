@@ -1,38 +1,24 @@
-# The Immortal Realm · Shubham Garg
+# The Immortal System · Shubham Garg
 
-A playable portfolio in React, TypeScript, Three.js and GLSL. The public professional pages are pre-rendered. The immersive route loads the renderer on demand, supports touch and keyboard input, and keeps audio off until requested.
+The root route is a persistent Three.js application. React supplies keyboard controls, readable stage details and links to the pre-rendered professional pages. No API keys or external services are needed.
 
-[Verification](TESTING.md) · [Asset credits](ATTRIBUTION.md) · [Sky artwork](SKY-ART.md)
+[Checks](TESTING.md) · [Evidence and credits](ATTRIBUTION.md)
 
-## Run locally
+## Run
 
-Use Node 24 and npm in this directory.
+Use Node 24 with npm. Run `npm ci` and `npm run dev`. For the pre-rendered version, use `npm run build` followed by `npm run preview`.
 
-```sh
-npm ci
-npm run dev
-```
+## Navigation
 
-For production-style routing and the JavaScript-free alternative, run `npm run build` and `npm run preview`. Open the local HTTP address printed by Vite. No API keys or external runtime services are required.
+Drag to rotate the machine, use the wheel or **Explode core** to separate the layers and select a layer. The index opens every scene. The left and right arrows change scenes when focus is outside a control. Escape closes the index or returns to the core. Motion can be reduced in the index or through the OS preference.
 
-## Explore the Realm
-
-Select the floating monument or **Enter the Realm**. The monument opens into the Forge. The violet portal goes back one room and the amber portal advances. Each doorway also has a labeled control. The compass opens the full map.
-
-| Control | Action |
-| --- | --- |
-| Arrow keys, A and D, or horizontal swipe | Select a different artifact or node |
-| Enter or select the foreground object | Inspect a project, read an inscription or trace a node |
-| Drag during inspection | Turn the object |
-| W and S or Page Down and Page Up | Travel through the next or previous portal |
-| M | Open the map |
-| Escape | Leave an inscription or close the map |
-| Pause | Freeze idle motion and skip camera flights |
-| Recruiter view | Open the professional overview without WebGL |
-
-The Forge presents DevSnap, LegalSetu and HunarSetu. The Chamber presents five competition results in three exhibits, including a three-event summer series with original photographs. The Nexus is a conceptual map of related GydeXP services. It illustrates engineering choices without exposing employer data. The Codex links technologies to their uses. The Oracle retrieves matching portfolio facts locally and offers a source with each answer. The Final Horizon links to professional profiles and the résumé.
-
-For direct access to the professional material, open the summer series at `/recruiter#summer2025`, the repository notes at `/recruiter#github`, or the two hotel simulations at `/experience/gydexp#demo` and `/experience/gydexp#deposits`.
+1. **Intelligence Core** uses six rotating assemblies, a programmable optical surface and a custom studio reflection map.
+2. **System Architect** runs two local GydeXP examples. Try the follow-up with and without saved context. Then switch the requested property without changing the signed-in property. Select any named module to examine its state.
+3. **Project Engine** demonstrates a design export, a bilingual field review and separate lesson playback and completion states.
+4. **Knowledge Graph** shows direct and second-degree relationships. Select a topic or an edge label, drag to orbit and use the zoom controls.
+5. **Achievement Vault** opens six mechanical exhibits and links their evidence.
+6. **Intelligence Interface** uses deterministic local matching. Search for Redis and open the related scene.
+7. **Final Transmission** assembles the SG mark and links to professional channels.
 
 ## Other routes
 
@@ -44,14 +30,13 @@ For direct access to the professional material, open the summer series at `/recr
 | `/experience/gydexp` | Hotel email, staff review and two-property booking examples |
 | `/resume` | Printable résumé with public professional links |
 
-## Maintenance
+## Architecture
 
-- Edit professional facts in `src/content.ts` and the chapter-specific interpretation in `src/realm/atlas.ts`. Keep personal source documents outside the public directory.
-- The renderer in `src/realm/world.ts` owns one WebGL context. Rooms are created on first visit. The code in `monument.ts`, `ruins.ts`, `architecture.ts`, `relics.ts` and `constellations.ts` builds the interactive geometry. Sky and gate shaders live in `sky.ts` and `cosmos.ts`. The world clock, camera and adaptive pixel density respond to motion preferences.
-- `src/realm/Realm.tsx` handles navigation, inspection, accessible controls and recovery. `Oracle.tsx` contains the local question interface. `sound.ts` synthesizes the soundscape in Web Audio.
-- `src/scene.ts` and `src/Exhibit.tsx` power the separate professional case-study diagrams. Run `node scripts/posters.mjs` after changing them. Run `npm run assets` to regenerate the résumé, crest and social artwork. Use `npm run assets -- --realm-only` to keep the PDF unchanged.
-- Browser scripts require Playwright Chromium or an installed Chrome. Install with `npx playwright install chromium` if needed.
+- `src/system/engine.ts` owns the renderer, camera paths, raycasting, projected labels and rendering budget. The core and email board load first. Other machines are constructed on demand.
+- `src/system/trace.ts` builds a queue for each request. The player can step, pause or replay. Hotel examples run only in the browser with fictional data. They perform no network calls, authentication, payment or real email operations.
+- `src/content.ts` holds shared professional information. `src/system/data.ts` assembles relationships and citations. `src/system/Panels.tsx` presents the controls. The older Realm implementation is outside the root import graph.
+- `npm run assets -- --art-only` refreshes share art from a real browser frame. The résumé is regenerated only when the flag is omitted.
 
-## Hosting
+## Deployment
 
-Build with `npm run build` and serve only `dist`. Preserve directory index routing and use `404.html` for missing paths. The Vercel configuration specifies clean URLs, browser headers and asset caching. Set `SITE_URL` at build time for absolute social and canonical URLs and a sitemap. The build also recognizes `VERCEL_PROJECT_PRODUCTION_URL`. The original portfolio is preserved at commit `c7d1f06`. Review the immersive branch before promoting changes to production.
+Use the preview environment for review. Production was preserved at `bfcf4ba` on `backup/immortal-realm-production`. Vercel builds the static site into `dist`. Set `SITE_URL` for a custom canonical domain.

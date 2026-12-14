@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Realm } from "./realm/Realm";
+import { System } from "./system/System";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -84,7 +84,7 @@ function Header({ path, project }: { path: string; project?: Project }) {
         <div className="nav-right">
           <a className="mode" href={modeLink}>
             {recruiter ? <Box /> : <PanelTop />}
-            {recruiter ? "The Realm" : "Recruiter view"}
+            {recruiter ? "The System" : "Recruiter view"}
           </a>
           <a className="contact-btn" href="#contact">
             Get in touch <ArrowUpRight />
@@ -554,7 +554,7 @@ function Resume() {
   );
 }
 export function App({ path }: { path: string }) {
-  if (path === "/") return <Realm />;
+  if (path === "/") return <System />;
   const p = work.find((a) => a.path === path);
   const page =
     path === "/recruiter" ? (
