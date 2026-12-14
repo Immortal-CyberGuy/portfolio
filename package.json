@@ -1,0 +1,41 @@
+{
+  "name": "shubham-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && tsx scripts/prerender.tsx",
+    "preview": "vite preview",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "node tests/browser.mjs",
+    "assets": "node scripts/assets.mjs",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0",
+    "lucide-react": "^0.544.0",
+    "@fontsource-variable/inter-tight": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.180.0",
+    "typescript": "~5.9.2",
+    "tsx": "^4.20.0",
+    "vite": "^6.4.1",
+    "playwright": "^1.59.0",
+    "@axe-core/playwright": "^4.11.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.46.0",
+    "prettier": "^3.6.2"
+  }
+}

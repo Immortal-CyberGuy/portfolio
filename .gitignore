@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+*.log
+.local/
+test-results/
+releases/
+.vercel/
+/PLAN.md
+/EVIDENCE.md
+/QUALITY.md
+/TODO.md

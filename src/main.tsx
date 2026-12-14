@@ -1,0 +1,11 @@
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { App } from "./App";
+import { cleanPath } from "./content";
+import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./style.css";
+const el = document.getElementById("root")!;
+const app = <App path={cleanPath(location.pathname)} />;
+if (el.hasChildNodes()) hydrateRoot(el, app);
+else createRoot(el).render(app);
