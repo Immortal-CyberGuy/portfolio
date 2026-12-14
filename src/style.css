@@ -916,12 +916,41 @@ mark.selected {
   width: 1em;
   height: 1em;
 }
+#github h2 {
+  margin-bottom: 26px;
+}
+.project-note + .project-note {
+  padding-top: 25px;
+  margin-top: 25px;
+  border-top: 1px solid var(--line);
+}
+.project-note .micro {
+  margin: 0 0 10px;
+}
+.project-note h3 a:hover {
+  text-decoration: underline;
+}
+#gydexp h4 {
+  font-size: 20px;
+  margin: 26px 0 6px;
+  letter-spacing: -0.02em;
+}
+#property {
+  margin-top: 35px;
+}
 .resume {
   max-width: 960px;
   margin: 50px auto 80px;
 }
 .resume h1 {
   font-size: 62px;
+}
+.resume-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
 }
 .resume .inline {
   justify-content: space-between;
@@ -1318,9 +1347,12 @@ mark.selected {
   }
 }
 @media print {
+  :root {
+    --paper: white;
+  }
   @page {
     size: A4;
-    margin: 17mm;
+    margin: 13mm 15mm;
   }
   html,
   body {
@@ -1337,22 +1369,22 @@ mark.selected {
     margin: 0;
   }
   .resume h1 {
-    font-size: 32pt;
-    margin: 0 0 10pt;
+    font-size: 27pt;
+    margin: 0 0 6pt;
   }
   .resume h2 {
-    font-size: 16pt;
-    margin: 15pt 0 9pt;
-    padding-top: 10pt;
+    font-size: 14pt;
+    margin: 12pt 0 6pt;
+    padding-top: 7pt;
   }
   .resume h3 {
-    font-size: 12pt;
-    margin: 10pt 0 4pt;
+    font-size: 11pt;
+    margin: 7pt 0 3pt;
   }
   .resume p {
-    font-size: 10.5pt;
-    line-height: 1.52;
-    margin-top: 6pt;
+    font-size: 10pt;
+    line-height: 1.41;
+    margin-top: 4pt;
     color: #242526;
   }
   .resume .socials a {

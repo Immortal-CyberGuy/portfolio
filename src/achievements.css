@@ -1,0 +1,151 @@
+#awards article {
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+#awards .micro {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+#awards h3 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  text-wrap: balance;
+}
+
+#awards strong {
+  display: block;
+  margin-top: 10px;
+  color: #a43109;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+#awards p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 8px 0 14px;
+}
+
+#awards figure {
+  margin: 0;
+  min-width: 0;
+}
+
+#awards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#awards figcaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 9px;
+}
+
+#awards .event-photos {
+  align-self: center;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1.333fr 1.502fr;
+  gap: 16px;
+}
+
+#awards #summer2025 {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 5%;
+}
+
+#awards #summer2025 > div {
+  min-width: 0;
+}
+
+#awards #summer2025 figure {
+  margin-top: 20px;
+}
+
+#awards ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+}
+
+#awards li {
+  position: relative;
+  padding-left: 22px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-items: baseline;
+}
+
+#awards li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+
+#awards li:not(:last-child) {
+  padding-bottom: 10px;
+}
+
+#awards li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 1px;
+  width: 1px;
+  background: var(--line);
+}
+
+#awards li .micro,
+#awards li p {
+  grid-column: 1 / -1;
+}
+
+#awards h4 {
+  font: 590 23px/1.15 var(--display);
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+#awards li strong {
+  margin: 0;
+}
+
+#awards #summer2025 a {
+  margin-left: 26px;
+}
+
+@media (max-width: 900px) {
+  #awards #summer2025 {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  #awards #summer2025 figure {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 580px) {
+  #awards .event-photos {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  #awards li {
+    grid-template-columns: 1fr;
+  }
+  #awards li strong {
+    margin-top: 6px;
+  }
+}

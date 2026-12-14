@@ -14,10 +14,18 @@ import {
   Download,
   FileText,
   Search,
-  Plus,
   ChevronRight,
 } from "lucide-react";
-import { profile as me, work, awards, lookup, type Project } from "./content";
+import { Achievements } from "./Achievements";
+import {
+  profile as me,
+  work,
+  awards,
+  lookup,
+  type Project,
+  builds,
+  background,
+} from "./content";
 import { Model } from "./Exhibit";
 import { Demo } from "./Demo";
 
@@ -98,7 +106,11 @@ function Header({ path, project }: { path: string; project?: Project }) {
 }
 function Skills() {
   const [skill, set] = useState("");
-  const skills = [...new Set(work.flatMap((p) => p.skills))];
+  const sources = [
+    ...work,
+    ...builds.map((b) => ({ ...b, path: b.url, id: b.name })),
+  ];
+  const skills = [...new Set(sources.flatMap((p) => p.skills))];
   return (
     <div id="skills">
       <h3>Skills in practice</h3>
@@ -117,7 +129,7 @@ function Skills() {
         {skill ? (
           <>
             <strong>{skill}</strong>
-            {work
+            {sources
               .filter((p) => p.skills.includes(skill))
               .map((p) => (
                 <a key={p.id} href={p.path}>
@@ -156,6 +168,7 @@ function Recruiter() {
           {[
             "Work",
             "Experience",
+            "GitHub",
             "Education",
             "Skills",
             "Awards",
@@ -178,7 +191,9 @@ function Recruiter() {
             <a key={p.id} className="work-row" id={p.id} href={p.path}>
               <div>
                 <div className="micro">
-                  {p.kind} / {p.year}
+                  {p.id === "gydexp"
+                    ? me.role + " · " + me.dates
+                    : p.kind + " / " + p.year}
                 </div>
                 <h3>{p.name}</h3>
                 <p>{p.summary}</p>
@@ -191,6 +206,29 @@ function Recruiter() {
             </a>
           ))}
       </section>
+      <section className="block split" id="github">
+        <div>
+          <div className="kicker">Public repositories</div>
+          <h2>On GitHub</h2>
+          <a className="textlink" href={me.github + "?tab=repositories"}>
+            All repositories <ArrowUpRight />
+          </a>
+        </div>
+        <div>
+          {builds.map((b) => (
+            <article key={b.repo} className="project-note">
+              <div className="micro">{b.tag}</div>
+              <h3>
+                <a href={b.url}>
+                  {b.name} <ArrowUpRight size={20} />
+                </a>
+              </h3>
+              <p>{b.summary}</p>
+              <div className="tags">{b.skills.join(" / ")}</div>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="block split" id="experience">
         <div>
           <div className="kicker">02 / Experience</div>
@@ -198,9 +236,17 @@ function Recruiter() {
           <div className="micro">{me.dates}</div>
         </div>
         <div id="gydexp">
-          <h3>{me.role}</h3>
+          <h3>Software Development Engineer Intern</h3>
+          <h4>Hotel email agent</h4>
           <p>{work[2].contribution}</p>
           <p>{work[2].decision}</p>
+          <h4>Property management platform</h4>
+          <p>{work[2].outcome}</p>
+          <p>
+            I integrated Razorpay for payments, Socket.IO for live updates,
+            Twilio WhatsApp and Nodemailer for messages, and Azure Blob Storage
+            for files.
+          </p>
           <a className="textlink" href={work[2].path}>
             Explore both systems <ArrowUpRight />
           </a>
@@ -212,17 +258,20 @@ function Recruiter() {
           <h2>About me</h2>
         </div>
         <div>
-          <p className="big">
-            I’m interested in what happens between a request and a result. Which
-            details should software remember? When should it ask a person for
-            help?
+          <p className="big">{background}</p>
+          <p>
+            In July 2025, GydeXP founder Aakarshan Saxena mentored our team at
+            Hack-A-Tone as we built a voice-first tool for legal assistance. The
+            following month I joined GydeXP as an SDE intern.
           </p>
           <p>
-            Those questions shaped my work on guest email at GydeXP. With
-            DevSnap and LegalSetu, I worked on a related problem — getting
-            details from a design or a document into a form someone else can
-            use.
+            At NSUT, my activities include DevComm and Dhirah, the campus
+            spiritual society. I speak Hindi and English and know elementary
+            French.
           </p>
+          <a className="textlink" href={me.linkedin}>
+            LinkedIn profile <ArrowUpRight />
+          </a>
           <div id="education">
             <h3>{me.education}</h3>
             <p>{me.period}</p>
@@ -233,33 +282,7 @@ function Recruiter() {
           </a>
         </div>
       </section>
-      <section className="block split" id="awards">
-        <div>
-          <div className="kicker">04 / Recognition</div>
-          <h2>Milestones</h2>
-        </div>
-        <div>
-          {awards.map((a) => (
-            <details open key={a.name}>
-              <summary>
-                <span className="micro">{a.year}</span>
-                <strong>{a.name}</strong>
-                <Plus />
-              </summary>
-              <p>
-                <b>{a.place}</b>
-                <br />
-                {a.desc}
-              </p>
-              {a.url && (
-                <a className="textlink" href={a.url}>
-                  Award details <ArrowUpRight />
-                </a>
-              )}
-            </details>
-          ))}
-        </div>
-      </section>
+      <Achievements />
       <Questions />
     </div>
   );
@@ -383,16 +406,34 @@ function Case({ p }: { p: Project }) {
           <h2>How it works</h2>
         </div>
         <div>
+          {n === 2 && <h3 id="email">01 · Hotel email agent</h3>}
           <p>{p.problem}</p>
           <p>{p.decision}</p>
           {n === 2 && (
             <>
-              <h3>Property management</h3>
               <p>
-                I used Node.js, TypeScript, Sequelize and PostgreSQL to separate
-                property workflows by role. Socket.IO handled live updates. The
-                system connected Azure Blob Storage, Twilio WhatsApp, Nodemailer
-                and Razorpay.
+                The LLM could draft a reply using those details, qualify a lead
+                or prepare a follow-up. When the evidence was insufficient, the
+                agent sent the thread to staff. Try removing the date in the
+                example below to see why.
+              </p>
+              <h3 id="property">02 · Multi-tenant property management</h3>
+              <p>
+                The same reservation looks different to a guest, a front desk
+                employee and a hotel chain. I built backend services for each
+                role, with JWT-based authorization limiting which property’s
+                records and actions were available.
+              </p>
+              <p>
+                I connected reservation and payment workflows to Razorpay and
+                used Socket.IO to deliver changes in real time. I integrated
+                Twilio WhatsApp and Nodemailer for guest messages and Azure Blob
+                Storage for files.
+              </p>
+              <p>
+                In the booking example, a guest can view two stays. A staff
+                member can send a payment reminder for one hotel and cannot open
+                the other hotel’s reservation.
               </p>
             </>
           )}
@@ -436,19 +477,31 @@ function Resume() {
           Download PDF
         </a>
       </div>
-      <Socials />
+      <div className="resume-links">
+        <Socials />
+        <a href={me.leetcode}>LeetCode ↗</a>
+      </div>
       <p>
-        Software engineer · {me.education} · {me.period}
+        {me.education}
+        <br />
+        {me.period}
       </p>
       <h2 id="experience">Experience</h2>
       <h3>
         {me.company} · {me.role} · {me.dates}
       </h3>
-      <p>{work[2].contribution}</p>
-      <p>{work[2].decision}</p>
       <p>
-        Built tenant-aware reservation, payment and communication services with
-        TypeScript, Express, Sequelize, PostgreSQL and Socket.IO.
+        <strong>AI email agent.</strong> Built a reservation and guest-service
+        pipeline with Redis thread memory, retrieval-augmented generation and
+        PMS/CRM APIs. Automated lead qualification, response drafting and
+        follow-ups, routing uncertain requests to staff.
+      </p>
+      <p>
+        <strong>Multi-tenant property management.</strong> Designed role-based
+        services for guests, staff, hotels and chains using Node.js, TypeScript,
+        Express, Sequelize and PostgreSQL. Integrated JWT authorization,
+        Razorpay payments, Socket.IO updates, Twilio WhatsApp, Nodemailer and
+        Azure Blob Storage.
       </p>
       <h2>Selected projects</h2>
       {work.slice(0, 2).map((p) => (
@@ -461,20 +514,41 @@ function Resume() {
           </p>
         </div>
       ))}
+      <h3>
+        <a href={builds[0].url}>PatchWitness ↗</a> · AI evaluation
+      </h3>
+      <p>
+        Team Maggi’s Innodata AI Hackathon project turns the Python library
+        Click into five coding tasks with reference patches and replayable
+        failures.
+      </p>
+      <h3>
+        <a href={builds[1].url}>HunarSetu ↗</a> · Workshop training
+      </h3>
+      <p>
+        Voice-guided lessons in Hindi and Indian English use FastAPI and
+        WebSockets. Workers can resume at the last confirmed task even if they
+        listened ahead.
+      </p>
       <h2>Recognition</h2>
-      {awards.map((a) => (
-        <p key={a.name}>
-          <strong>
-            {a.year} · {a.name}
-          </strong>{" "}
-          — {a.place}
-        </p>
-      ))}
+      <p>
+        <strong>2026 · Adobe Express.</strong> {awards[0].place} for DevSnap at
+        NSUT.
+      </p>
+      <p>
+        <strong>2025 · Summer hackathons.</strong> Special jury award at
+        CodeClash 2.0, fifth at AlgoVerse and first at Hack-A-Tone with GydeXP
+        and ARIES, IIT Delhi.
+      </p>
+      <p>
+        <strong>2025 · Industrial Ideathon.</strong> Team BharatVeer placed
+        third in Problem Statement 1 with Raahi, a freight pooling platform.
+      </p>
       <h2>Technical skills</h2>
       <p>
-        Java, JavaScript, TypeScript, SQL, React, Next.js, Node.js, Express,
-        PostgreSQL, MySQL, MongoDB, Redis, Socket.IO, Azure, Firebase, AWS S3,
-        Git
+        Java, Python, JavaScript, TypeScript, SQL, React, Next.js, Node.js,
+        Express, PostgreSQL, MySQL, MongoDB, Redis, Socket.IO, Azure, Firebase,
+        AWS S3, Git
       </p>
     </article>
   );

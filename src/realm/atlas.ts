@@ -1,4 +1,4 @@
-import { awards, work } from "../content";
+import { awards, work, summer, summerLink, summerSummary } from "../content";
 export type Entry = {
   name: string;
   heading: string;
@@ -6,6 +6,9 @@ export type Entry = {
   more?: string;
   source?: string;
   route?: string;
+  labels?: string[];
+  photo?: [string, string];
+  routeLabel?: string;
   facts?: string[];
 };
 export type Chapter = {
@@ -24,17 +27,15 @@ export const atlas: Chapter[] = [
     aspect: "Projects",
     action: "Inspect artifact",
     items: [
-      ...work
-        .slice(0, 2)
-        .map((p) => ({
-          name: p.name,
-          heading: p.title,
-          description: p.summary,
-          more: p.contribution,
-          source: p.links[0][1],
-          route: p.path,
-          facts: p.steps.map((step, i) => step + " — " + p.detail[i]),
-        })),
+      ...work.slice(0, 2).map((p) => ({
+        name: p.name,
+        heading: p.title,
+        description: p.summary,
+        more: p.contribution,
+        source: p.links[0][1],
+        route: p.path,
+        facts: p.steps.map((step, i) => step + " — " + p.detail[i]),
+      })),
       {
         name: "HunarSetu",
         heading: "Teaching by voice and practice",
@@ -42,6 +43,8 @@ export const atlas: Chapter[] = [
           "A workshop training tool. An owner records a task or imports a tutorial, then reviews the steps that a worker can follow by voice.",
         more: "Hearing an instruction and finishing a task are different events. The app tracks them separately so a worker can resume after an interruption.",
         source: hunar,
+        route: "/recruiter#github",
+        routeLabel: "More projects",
         facts: [
           "Capture — Owners break down workshop tasks into steps for review.",
           "Listen — The FastAPI server supports speech commands through WebSockets, with Hindi and Indian English models.",
@@ -55,57 +58,94 @@ export const atlas: Chapter[] = [
     title: "The Chamber of Conquests",
     aspect: "Recognition",
     action: "Read inscription",
-    items: awards.map((a, i) => ({
-      name: ["Adobe Express", "Hack-A-Tone", "Industrial Ideathon"][i],
-      heading: a.place,
-      description: a.year + " · " + a.name,
-      more: a.desc,
-      source: a.url,
-      route: i === 0 ? work[0].path : undefined,
-    })),
+    items: [
+      {
+        name: "Adobe Express",
+        heading: awards[0].place,
+        description:
+          "January 2026 · Adobe Express Add-ons for Enterprise Hackathon",
+        more: awards[0].desc,
+        source: awards[0].url,
+        route: work[0].path,
+      },
+      {
+        name: "Summer 2025",
+        heading: "Three hackathons in one summer",
+        description: summerSummary,
+        facts: summer.map((e) => e.date + " · " + e.place + " — " + e.desc),
+        labels: summer.map((e) => e.name),
+        photo: [
+          "/events/summer-team.jpg",
+          "Ansh Sharma, Srishti Ahuja and Shubham Garg at a competition.",
+        ],
+        route: "/recruiter#summer2025",
+        routeLabel: "Full story",
+        source: summerLink,
+      },
+      {
+        name: "Industrial Ideathon",
+        heading: "Raahi · Second runner-up",
+        description: awards[2].desc,
+        photo: [
+          "/events/ceremony.jpg",
+          "Team BharatVeer receives its award for Problem Statement 1.",
+        ],
+        source: awards[2].url,
+        route: "/recruiter#awards",
+        routeLabel: "Event photos",
+      },
+    ],
   },
   {
     id: "nexus",
     title: "The Nexus",
-    aspect: "Engineering at GydeXP",
+    aspect: "GydeXP · SDE Intern",
     action: "Trace the system",
     items: [
       [
         "Guest request",
-        "Thread management",
-        "The email agent processes reservation and guest-service conversations. A reply may omit the original booking details.",
+        "Hotel email agent",
+        "I built an AI agent for reservations and guest service. It handled email threads, qualified leads and scheduled follow-ups.",
+        "A guest writes “Can we keep it until Friday?” Follow the thread through memory, retrieval and review.",
       ],
       [
         "Memory",
         "Redis conversation memory",
-        "Thread context keeps the guest’s previous messages available across replies. It serves a different purpose from retrieving hotel knowledge.",
+        "I used Redis to preserve context between replies. A guest could refer to their room without restating the details in every email.",
+        "In the example, an earlier message tells the agent that “it” means the twin room.",
       ],
       [
         "Retrieval",
-        "Finding relevant knowledge",
-        "Retrieval-augmented generation brings relevant property information into the response. PMS and CRM connections supply operational details.",
+        "Hotel policy and booking records",
+        "I used retrieval-augmented generation to find the hotel’s policies. The agent also queried the property and customer management APIs for reservation and guest records.",
+        "For a longer stay, the agent needs both the extension policy and current room availability.",
       ],
       [
         "Decision",
-        "Draft or escalate",
-        "The agent generates responses and coordinates follow-ups. Uncertain cases go to staff for human review.",
+        "Draft a reply or involve staff",
+        "I connected response generation to a confidence check. The agent could draft a reply and coordinate follow-ups, or hand an uncertain request to a person.",
+        "Try removing the checkout date in the demo to see the decision change.",
       ],
       [
         "Operations",
-        "Multi-tenant services",
-        "I designed reservation and payment services with TypeScript, Express, Sequelize and PostgreSQL. Property and role determine which operations are available.",
+        "Multi-tenant property platform",
+        "I designed reservation, payment and guest services in Node.js, Express and TypeScript, with Sequelize and PostgreSQL.",
+        "JWT-based permissions scoped access for guests, staff, hotels and chains. Try changing hotels in the booking demo.",
       ],
       [
         "Live updates",
-        "Real-time communication",
-        "Socket.IO supports real-time updates on the property platform. Integrations included Twilio WhatsApp, Nodemailer and Azure Blob Storage.",
+        "Payments and guest messages",
+        "I connected Razorpay for payments and Socket.IO for live updates on the hotel platform. I also integrated Twilio WhatsApp, Nodemailer and Azure Blob Storage.",
+        "Try sending a reminder as hotel staff, then switch to the guest to pay a simulated deposit.",
       ],
-    ].map(([name, heading, description]) => ({
+    ].map(([name, heading, description, more], i) => ({
       name,
       heading,
       description,
-      more: "SDE internship · August 2025 to March 2026. This is a conceptual map of two related systems.",
+      more,
       route: work[2].path,
+      source: work[2].path + (i < 4 ? "#demo" : "#deposits"),
+      routeLabel: "Internship",
     })),
   },
   {

@@ -43,3 +43,10 @@ assert.equal(
   routes.length,
 );
 console.log(count + " internal references checked.");
+for (const [path, anchors] of [
+  ["/experience/gydexp", ["email", "property", "demo", "deposits"]],
+  ["/recruiter", ["awards", "summer2025", "github"]],
+]) {
+  for (const anchor of anchors)
+    assert.ok(html[path].includes('id="' + anchor + '"'), path + "#" + anchor);
+}

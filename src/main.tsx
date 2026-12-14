@@ -5,6 +5,8 @@ import "@fontsource-variable/inter-tight/wght.css";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
+import "./achievements.css";
+import "./hotel-demo.css";
 import "@fontsource/cinzel/latin-400.css";
 import "@fontsource/cinzel/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500.css";

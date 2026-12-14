@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { lookup, profile } from "../content";
+import { lookup, background } from "../content";
 import { atlas } from "./atlas";
 
 export function readArchive(question: string) {
   const q = question.toLowerCase();
-  if (/\b(linkedin|contact|reach|github|connect|résumé|resume|cv)\b/.test(q))
+  const normalized = q
+    .replace(/gyde xp/g, "gydexp")
+    .replace(/dev snap/g, "devsnap")
+    .replace(/legal setu/g, "legalsetu");
+  if (
+    /\b(hack.?a.?tone|codeblooded|code.?clash|algo.?verse|summer|series|[3] hackathons|three hackathons|ideathon|bharatveer|raahi|internship|intern|experience|gydexp|pms|email|crm|rag|devcomm|dhirah|jwt|razorpay|patchwitness|staywild|smartdialer|tarkskript)\b/.test(
+      normalized,
+    )
+  )
+    return lookup(normalized);
+  if (/\b(linkedin|contact|reach|connect|résumé|resume|cv)\b/.test(q))
     return {
       title: "Contact",
       text: "Shubham’s GitHub, LinkedIn and résumé are collected on the recruiter page.",
@@ -14,7 +24,7 @@ export function readArchive(question: string) {
   if (/\b(who is shubham|about shubham|introduce|background)\b/.test(q))
     return {
       title: "Shubham Garg",
-      text: profile.education + ". " + profile.intro,
+      text: background,
       url: "/recruiter",
     };
   if (/\b(hunar\s*setu|workshop|vocational|vosk|fastapi)\b/.test(q)) {
@@ -29,11 +39,7 @@ export function readArchive(question: string) {
       url: skill.route ?? skill.source,
     };
   const award = atlas[1].items.find((_, i) =>
-    [
-      /adobe|devsnap/,
-      /iit delhi|hack.?a.?tone/,
-      /industrial|ideathon|bharatveer/,
-    ][i].test(q),
+    [/adobe|devsnap/, /summer/, /industrial|ideathon|bharatveer/][i].test(q),
   );
   if (award && /win|won|prize|award|victor|place|hackathon|ideathon/.test(q))
     return {
@@ -51,8 +57,8 @@ export function readArchive(question: string) {
   if (hit?.title === "Selected work")
     return {
       title: hit.title,
-      text: "DevSnap extracts design specifications. LegalSetu helps people work with legal documents across languages. HunarSetu lets workshop staff follow instructions by voice.",
-      url: profile.github,
+      text: "DevSnap turns design layers into reusable styles. LegalSetu helps people read and fill legal documents. Other projects cover workshop training, trip planning and reproducible tests for AI coding agents.",
+      url: "/recruiter#work",
     };
   return hit;
 }
@@ -112,7 +118,7 @@ export function Oracle({ chime }: { chime: () => void }) {
         )}
       </div>
       <div className="ask-shortcuts">
-        {["Awards", "Education", "DevSnap", "Internship"].map((q) => (
+        {["Summer 2025", "GitHub", "Awards", "Internship"].map((q) => (
           <button key={q} onClick={() => submit(q)}>
             {q}
           </button>

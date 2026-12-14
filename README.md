@@ -30,16 +30,18 @@ Select the floating monument or **Enter the Realm**. The monument opens into the
 | Pause | Freeze idle motion and skip camera flights |
 | Recruiter view | Open the professional overview without WebGL |
 
-The Forge presents DevSnap, LegalSetu and HunarSetu. The Chamber records three competition results. The Nexus is a conceptual map of related GydeXP services. It illustrates engineering choices without exposing employer data. The Codex links technologies to their uses. The Oracle retrieves matching portfolio facts locally and offers a source with each answer. The Final Horizon links to professional profiles and the résumé.
+The Forge presents DevSnap, LegalSetu and HunarSetu. The Chamber presents five competition results in three exhibits, including a three-event summer series with original photographs. The Nexus is a conceptual map of related GydeXP services. It illustrates engineering choices without exposing employer data. The Codex links technologies to their uses. The Oracle retrieves matching portfolio facts locally and offers a source with each answer. The Final Horizon links to professional profiles and the résumé.
+
+For direct access to the professional material, open the summer series at `/recruiter#summer2025`, the repository notes at `/recruiter#github`, or the two hotel simulations at `/experience/gydexp#demo` and `/experience/gydexp#deposits`.
 
 ## Other routes
 
 | Path | Contents |
 | --- | --- |
-| `/recruiter` | Searchable work, skills, education, recognition, profile links and PDF |
+| `/recruiter` | Searchable work, repository notes, event photos, education, profile links and PDF |
 | `/work/devsnap` | Design handoff example and team submission |
 | `/work/legalsetu` | English and Hindi sample clauses and versioned sources |
-| `/experience/gydexp` | Guest request and staff review example |
+| `/experience/gydexp` | Hotel email, staff review and two-property booking examples |
 | `/resume` | Printable résumé with public professional links |
 
 ## Maintenance

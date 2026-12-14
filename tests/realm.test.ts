@@ -19,8 +19,11 @@ test("all chambers can be reached by either portal", () => {
 test("inscriptions link to a source or a published page", () => {
   for (const h of atlas) {
     for (const entry of h.items) {
-      if (entry.route) assert.ok(pages.includes(entry.route));
-      if (entry.source) assert.equal(new URL(entry.source).protocol, "https:");
+      for (const url of [entry.route, entry.source]) {
+        if (!url) continue;
+        if (url.startsWith("/")) assert.ok(pages.includes(url.split("#")[0]));
+        else assert.equal(new URL(url).protocol, "https:");
+      }
       if (entry.facts) assert.ok(entry.facts.every((f) => f.includes(" — ")));
     }
   }
@@ -41,4 +44,23 @@ test("the Oracle gives project references and declines unknown topics", () => {
   assert.equal(readArchive("Socket.IO")?.url, "/work/legalsetu");
   assert.equal(readArchive("phone number"), undefined);
   assert.equal(readArchive("where is he living?"), undefined);
+});
+test("summer results and engineering answers preserve their distinct context", () => {
+  assert.match(
+    readArchive("Which three hackathons?")!.text,
+    /CodeClash.*fifth at AlgoVerse.*Hack-A-Tone/,
+  );
+  assert.match(readArchive("CodeClash")!.text, /Special jury/);
+  assert.match(readArchive("AlgoVerse")!.text, /Fifth place/);
+  assert.match(readArchive("BharatVeer")!.text, /174 teams/);
+  assert.match(readArchive("internship")!.text, /August 2025 to March 2026/);
+  assert.equal(
+    readArchive("hotel email agent")?.url,
+    "/experience/gydexp#email",
+  );
+  assert.equal(readArchive("PMS")?.url, "/experience/gydexp#property");
+  assert.equal(
+    readArchive("PatchWitness")?.url,
+    "https://github.com/Immortal-CyberGuy/patchwitness-coding-task-factory",
+  );
 });

@@ -582,6 +582,60 @@
   min-width: 29px;
   justify-content: center;
 }
+.realm .position-detail,
+.realm .event-shot span {
+  color: var(--gold);
+  font:
+    500 11px/1.45 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+}
+.realm .series {
+  gap: 0 14px;
+  margin: 0 0 14px;
+}
+.realm .series button {
+  font-size: 10px;
+  letter-spacing: 0.075em;
+  min-width: 24px;
+}
+.realm .event-shot {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  margin: 11px 0;
+}
+.realm .event-shot img {
+  height: clamp(84px, 15svh, 154px);
+  width: auto;
+  max-width: 61%;
+  object-fit: contain;
+}
+.realm .event-shot span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  margin-bottom: 0;
+}
+.realm .event-viewer {
+  background: none;
+  border: none;
+  padding: 0;
+  max-width: 90vw;
+  max-height: 90svh;
+  color: var(--gold);
+}
+.realm .event-viewer::backdrop {
+  background: #02050ef0;
+}
+.realm .event-viewer img {
+  display: block;
+  max-width: 90vw;
+  max-height: 78svh;
+  object-fit: contain;
+}
 .realm .leaves button[aria-pressed="true"] {
   border-color: var(--gold);
   color: var(--gold);
@@ -861,6 +915,24 @@
   .realm .inscription {
     overscroll-behavior: contain;
     scroll-padding-top: 44px;
+  }
+  .realm .inscription:has(.event-shot) {
+    top: 38%;
+    bottom: 9%;
+    padding-bottom: 8px;
+  }
+  .realm .inscription .event-shot {
+    margin: 4px 0;
+  }
+  .realm .inscription .event-shot img {
+    height: clamp(58px, 9svh, 105px);
+  }
+  .realm .series {
+    margin-bottom: 8px;
+    gap: 0 10px;
+  }
+  .realm .series button {
+    font-size: clamp(9px, 2.5vw, 11px);
   }
   .realm .inscription .dismiss {
     position: sticky;

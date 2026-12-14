@@ -35,9 +35,26 @@ export function Crest() {
 }
 function Chronicle({ item, ch }: { item: Entry; ch: number }) {
   const [step, turn] = useState(0);
+  const viewer = useRef<HTMLDialogElement>(null);
   const pages = item.facts ?? [];
   return (
     <>
+      {ch === 2 && (
+        <div className="position-detail">GydeXP · Aug 2025 – Mar 2026</div>
+      )}
+      {item.labels && (
+        <div className="leaves series">
+          {["All", ...item.labels].map((name, i) => (
+            <button
+              key={name}
+              aria-pressed={i === step}
+              onClick={() => turn(i)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="story" aria-live="polite">
         <h3>{step ? pages[step - 1].split(" — ")[0] : item.heading}</h3>
         {step ? (
@@ -49,7 +66,33 @@ function Chronicle({ item, ch }: { item: Entry; ch: number }) {
           </>
         )}
       </div>
-      {!!pages.length && (
+      {item.photo && (
+        <>
+          <button
+            className="event-shot"
+            aria-label="Enlarge event photograph"
+            onClick={() => viewer.current?.showModal()}
+          >
+            <img src={item.photo[0]} alt={item.photo[1]} />
+            <span>
+              View photo <ArrowUpRight size={14} />
+            </span>
+          </button>
+          <dialog
+            ref={viewer}
+            className="event-viewer"
+            aria-label="Event photograph"
+            onKeyDown={(e) => e.stopPropagation()}
+            onClick={() => viewer.current?.close()}
+          >
+            <button className="dismiss">
+              <X size={16} /> Close
+            </button>
+            <img src={item.photo[0]} alt={item.photo[1]} />
+          </dialog>
+        </>
+      )}
+      {!!pages.length && !item.labels && (
         <div className="leaves">
           {["Overview", ...pages.map((_, i) => "0" + (i + 1))].map((s, i) => (
             <button key={s} aria-pressed={i === step} onClick={() => turn(i)}>
@@ -61,17 +104,23 @@ function Chronicle({ item, ch }: { item: Entry; ch: number }) {
       <div className="citations">
         {item.route && (
           <a className="trace" href={item.route}>
-            {ch === 3 ? "View work" : "Case study"} <ArrowUpRight size={15} />
+            {item.routeLabel ?? (ch === 3 ? "View work" : "Case study")}{" "}
+            <ArrowUpRight size={15} />
           </a>
         )}
         {item.source && (
           <a
             className="trace"
             href={item.source}
-            target="_blank"
+            target={ch === 2 ? undefined : "_blank"}
             rel="noreferrer"
           >
-            Source <ArrowUpRight size={15} />
+            {ch === 2
+              ? "Try the demo"
+              : item.photo
+                ? "LinkedIn post"
+                : "Source"}{" "}
+            <ArrowUpRight size={15} />
           </a>
         )}
         {!item.route && !item.source && (
